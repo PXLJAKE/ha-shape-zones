@@ -9,6 +9,10 @@ To trace your property exactly, Shape Zones can show the official parcel boundar
 
 The boundaries show at once, no restart needed. In the editor and on the card the button **Overlay** switches the layer on and off. The boundaries only appear when you zoom in far enough. How far depends on the service, see the table.
 
+![On the left the “Parcel boundaries” choice, top right the “Overlay” button](../assets/overview-en.png)
+
+*Example image: the lines come from a demo service, not from the surveying office.*
+
 ## Available regions
 
 All services were checked against their own capabilities description. The boundaries were seen on a real map for Baden-Württemberg so far.
