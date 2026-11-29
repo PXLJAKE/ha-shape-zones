@@ -2,6 +2,10 @@
 
 Maßgeblich ist [CHANGELOG.md](https://github.com/PXLJAKE/ha-shape-zones/blob/main/CHANGELOG.md) im Repository (auf Englisch). Die Versionen stehen auf der [Release-Seite](https://github.com/PXLJAKE/ha-shape-zones/releases).
 
+## 0.1.2
+
+- Beim Löschen von Shape Zones werden jetzt auch die Zonen und runden Weck-Zonen gelöscht. Vorher waren die Zonen nach erneutem Hinzufügen wieder da.
+
 ## 0.1.1
 
 - Behoben: Shape Zones startete auf neueren Home-Assistant-Versionen nicht und ließ sich deshalb weder konfigurieren noch löschen.

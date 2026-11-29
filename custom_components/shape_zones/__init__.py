@@ -9,7 +9,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
 
-from . import panel, websocket_api
+from . import panel, wake_zone, websocket_api
 from .const import (
     CONF_MAX_ACCURACY,
     CONF_OVERLAY,
@@ -101,6 +101,19 @@ async def async_unload_entry(hass: HomeAssistant, entry: ShapeZonesConfigEntry) 
     if (store := hass.data.pop(DOMAIN, None)) is not None:
         await store.async_flush()
     return unloaded
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ShapeZonesConfigEntry) -> None:
+    """Deleting Shape Zones deletes its zones too.
+
+    Otherwise the zones would come back the next time Shape Zones is added.
+    The round wake-up zones Shape Zones created in Home Assistant go as well.
+    """
+    store = ZoneStore(hass)
+    await store.async_load()
+    for zone in store.zones:
+        await wake_zone.async_delete(hass, zone)
+    await store.async_remove()
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: ShapeZonesConfigEntry) -> None:

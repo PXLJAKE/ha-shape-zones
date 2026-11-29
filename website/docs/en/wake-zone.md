@@ -12,7 +12,7 @@ With the option **Create a round wake-up zone for new zones** (see [Configuratio
 
 - It is called like your zone plus "(Shape Zones)", for example *Work (Shape Zones)*.
 - It covers the whole zone plus the tolerance margin plus 50 m, and has a radius of at least 100 m.
-- When you change the zone, the circle moves with it. When you delete the zone, the circle is deleted too.
+- When you change the zone, the circle moves with it. When you delete the zone, or Shape Zones itself, the circle is deleted too.
 - When the zone already lies completely inside an existing zone, for example **Home**, no circle is created.
 
 Zones that existed before you switched the option on get no circle. Delete and draw them again, or create a circle yourself under **Settings → Areas, labels & zones → Zones**.

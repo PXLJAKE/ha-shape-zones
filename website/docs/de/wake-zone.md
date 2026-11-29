@@ -12,7 +12,7 @@ Mit der Option **Runde Weck-Zone für neue Zonen anlegen** (siehe [Einstellungen
 
 - Sie heißt wie deine Zone plus „(Shape Zones)“, zum Beispiel *Arbeit (Shape Zones)*.
 - Sie umfasst die ganze Zone plus Toleranz-Rand plus 50 m und hat mindestens 100 m Radius.
-- Änderst du die Zone, wandert der Kreis mit. Löschst du die Zone, wird auch der Kreis gelöscht.
+- Änderst du die Zone, wandert der Kreis mit. Löschst du die Zone oder Shape Zones selbst, wird auch der Kreis gelöscht.
 - Liegt die Zone schon ganz in einer bestehenden Zone, zum Beispiel **Zuhause**, wird kein Kreis angelegt.
 
 Zonen, die es schon vor dem Einschalten gab, bekommen keinen Kreis. Lösche sie und zeichne sie neu, oder lege selbst einen Kreis unter **Einstellungen → Bereiche, Labels & Zonen → Zonen** an.

@@ -102,7 +102,9 @@ async def async_delete(hass: HomeAssistant, zone: Zone) -> None:
     """Remove the circle together with its shape zone."""
     if not zone.wake_zone_id:
         return
+    if (collection := _collection(hass)) is None:
+        return
     try:
-        await _collection(hass).async_delete_item(zone.wake_zone_id)
+        await collection.async_delete_item(zone.wake_zone_id)
     except ItemNotFound:
         _LOGGER.debug("Wake-up zone of %s was already removed", zone.name)

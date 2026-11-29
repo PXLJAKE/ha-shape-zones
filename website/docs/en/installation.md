@@ -35,4 +35,4 @@ Download `shape_zones.zip` from the [latest release](https://github.com/PXLJAKE/
 1. **Settings → Devices & services → Shape Zones → ⋮ → Delete.**
 2. Uninstall Shape Zones in HACS and restart Home Assistant.
 
-Round wake-up zones that Shape Zones created are normal Home Assistant zones. They stay when you remove the integration and can be deleted under **Settings → Areas, labels & zones → Zones**.
+Deleting Shape Zones also deletes all zones you drew and the round wake-up zones it created. If you add Shape Zones again later, it starts empty. Export your zones first if you want to keep them (see [Import and export](usage/editor.md#import-and-export)).

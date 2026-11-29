@@ -113,6 +113,11 @@ class ZoneStore:
         """Write pending changes now (used when the integration is unloaded)."""
         await self._store.async_save(self._data_to_save())
 
+    async def async_remove(self) -> None:
+        """Delete all zones and the file (used when the integration is deleted)."""
+        self._zones.clear()
+        await self._store.async_remove()
+
     @callback
     def _changed(self) -> None:
         self._store.async_delay_save(self._data_to_save, SAVE_DELAY)

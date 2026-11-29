@@ -2,6 +2,10 @@
 
 The authoritative list is [CHANGELOG.md](https://github.com/PXLJAKE/ha-shape-zones/blob/main/CHANGELOG.md) in the repository. Releases are published on the [releases page](https://github.com/PXLJAKE/ha-shape-zones/releases).
 
+## 0.1.2
+
+- Deleting Shape Zones now also deletes its zones and round wake-up zones. Before, the zones came back when Shape Zones was added again.
+
 ## 0.1.1
 
 - Fixed: Shape Zones did not start on newer Home Assistant versions, and could therefore not be configured or deleted.
