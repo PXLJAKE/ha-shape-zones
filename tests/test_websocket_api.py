@@ -229,5 +229,7 @@ def test_overlay_config_variants() -> None:
         "layers": "a,b",
         "attribution": "",
         "min_zoom": 0,
+        "version": "1.3.0",
     }
+    assert overlay_config("de/bw", "", "")["layers"] == "nora:ALKIS_Basis_Vertrieb"
     assert overlay_config("gone", "", "") is None

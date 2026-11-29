@@ -24,6 +24,11 @@ CONF_SIDEBAR: Final = "show_in_sidebar"
 DEFAULT_SIDEBAR: Final = True
 PANEL_URL: Final = "shape-zones"
 
+# Create a round Home Assistant zone around every new shape zone, so phones
+# (which can only watch circles) report their position when they get close.
+CONF_WAKE_ZONE: Final = "wake_zone"
+DEFAULT_WAKE_ZONE: Final = False
+
 # Leaving a zone only counts once somebody is this far (metres) outside its
 # edge. This stops "in, out, in" flickering when standing at the fence.
 DEFAULT_TOLERANCE: Final = 10
@@ -35,25 +40,11 @@ SIGNAL_ZONES_CHANGED: Final = f"{DOMAIN}_zones_changed"
 STATE_OUTSIDE: Final = "outside"
 
 # Optional extra map layer (WMS), e.g. cadastral parcel boundaries. Shown on
-# top of the map in the editor and on the card. "custom" uses the URL and
-# layer names entered by the user.
+# top of the map in the editor and on the card. Stored as "<country>/<region>"
+# (see overlays.py), "none", or "custom" with the URL and layer names entered
+# by the user.
 CONF_OVERLAY: Final = "overlay"
 CONF_OVERLAY_URL: Final = "overlay_url"
 CONF_OVERLAY_LAYERS: Final = "overlay_layers"
 OVERLAY_NONE: Final = "none"
 OVERLAY_CUSTOM: Final = "custom"
-# Free open-data services, checked against their GetCapabilities.
-# {year} is replaced with the current year, as the licence asks for the year
-# the data was obtained.
-OVERLAY_PRESETS: Final[dict[str, dict[str, str | int]]] = {
-    "bw_alkis": {
-        "url": "https://owsproxy.lgl-bw.de/owsproxy/ows/WMS_LGL-BW_ALKIS_Basis_Vertrieb",
-        "layers": "nora:ALKIS_Basis_Vertrieb",
-        "attribution": (
-            'LGL-BW ({year}) <a href="https://www.govdata.de/dl-de/by-2-0">'
-            "Datenlizenz Deutschland - Namensnennung - Version 2.0</a>, www.lgl-bw.de"
-        ),
-        # The service only draws between 1:100 and 1:50,000.
-        "min_zoom": 14,
-    },
-}

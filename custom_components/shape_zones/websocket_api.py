@@ -10,9 +10,11 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
-from .const import DOMAIN, MAX_TOLERANCE, OVERLAY_CUSTOM, OVERLAY_NONE, OVERLAY_PRESETS
+from . import wake_zone
+from .const import DOMAIN, MAX_TOLERANCE, OVERLAY_CUSTOM, OVERLAY_NONE
 from .geometry import ShapeError
 from .importer import ZoneFileError, parse, to_geojson
+from .overlays import get_overlay
 from .store import ZoneStore
 
 POINT = vol.All(vol.ExactSequence([vol.Coerce(float), vol.Coerce(float)]), list)
@@ -43,6 +45,11 @@ def async_register(hass: HomeAssistant) -> None:
 
 def _store(hass: HomeAssistant) -> ZoneStore | None:
     return hass.data.get(DOMAIN)
+
+
+def _wake_zones_enabled(hass: HomeAssistant) -> bool:
+    entries = hass.config_entries.async_loaded_entries(DOMAIN)
+    return bool(entries) and entries[0].runtime_data.settings.wake_zone
 
 
 def _not_loaded(connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
@@ -77,8 +84,8 @@ def ws_list(
         },
     }
 )
-@callback
-def ws_create(
+@websocket_api.async_response
+async def ws_create(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
     """Create a zone."""
@@ -91,6 +98,9 @@ def ws_create(
     except ShapeError as err:
         _shape_error(connection, msg, err)
         return
+    if _wake_zones_enabled(hass):
+        await wake_zone.async_create(hass, store, zone)
+        zone = store.get(zone.id) or zone
     connection.send_result(msg["id"], zone.as_dict())
 
 
@@ -98,8 +108,8 @@ def ws_create(
 @websocket_api.websocket_command(
     {vol.Required("type"): f"{DOMAIN}/zones/update", vol.Required("zone_id"): str, **ZONE_FIELDS}
 )
-@callback
-def ws_update(
+@websocket_api.async_response
+async def ws_update(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
     """Change a zone."""
@@ -115,6 +125,8 @@ def ws_update(
     except ShapeError as err:
         _shape_error(connection, msg, err)
         return
+    await wake_zone.async_update(hass, store, zone)
+    zone = store.get(zone.id) or zone
     connection.send_result(msg["id"], zone.as_dict())
 
 
@@ -122,19 +134,19 @@ def ws_update(
 @websocket_api.websocket_command(
     {vol.Required("type"): f"{DOMAIN}/zones/delete", vol.Required("zone_id"): str}
 )
-@callback
-def ws_delete(
+@websocket_api.async_response
+async def ws_delete(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Delete a zone."""
+    """Delete a zone (and its round wake-up zone, if one was created)."""
     if (store := _store(hass)) is None:
         _not_loaded(connection, msg)
         return
-    try:
-        store.async_delete(msg["zone_id"])
-    except KeyError:
+    if (zone := store.get(msg["zone_id"])) is None:
         connection.send_error(msg["id"], "not_found", "Diese Zone gibt es nicht.")
         return
+    store.async_delete(zone.id)
+    await wake_zone.async_delete(hass, zone)
     connection.send_result(msg["id"])
 
 
@@ -179,11 +191,17 @@ def overlay_config(overlay: str, url: str, layers: str) -> dict[str, Any] | None
     if overlay == OVERLAY_CUSTOM:
         if not url:
             return None
-        return {"url": url, "layers": layers, "attribution": "", "min_zoom": 0}
-    if (preset := OVERLAY_PRESETS.get(overlay)) is None:
+        return {"url": url, "layers": layers, "attribution": "", "min_zoom": 0, "version": "1.3.0"}
+    if (layer := get_overlay(overlay)) is None:
         return None
-    year = dt_util.now().year
-    return {**preset, "attribution": str(preset["attribution"]).format(year=year)}
+    return {
+        "url": layer.url,
+        "layers": layer.layers,
+        "attribution": layer.attribution.format(year=dt_util.now().year),
+        "min_zoom": layer.min_zoom,
+        "version": layer.version,
+        "styles": layer.styles,
+    }
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/settings"})

@@ -12,7 +12,8 @@
     "frontend",
     "http",
     "panel_custom",
-    "websocket_api"
+    "websocket_api",
+    "zone"
   ],
   "documentation": "https://github.com/PXLJAKE/ha-shape-zones",
   "integration_type": "service",
@@ -20,5 +21,5 @@
   "issue_tracker": "https://github.com/PXLJAKE/ha-shape-zones/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.1.0-beta.3"
+  "version": "0.1.0-beta.4"
 }

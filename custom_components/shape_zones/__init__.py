@@ -17,8 +17,10 @@ from .const import (
     CONF_OVERLAY_URL,
     CONF_SIDEBAR,
     CONF_TRACKERS,
+    CONF_WAKE_ZONE,
     DEFAULT_MAX_ACCURACY,
     DEFAULT_SIDEBAR,
+    DEFAULT_WAKE_ZONE,
     DOMAIN,
     OVERLAY_NONE,
 )
@@ -36,6 +38,7 @@ class ShapeZonesSettings:
     trackers: list[str]
     max_accuracy: int
     show_in_sidebar: bool = DEFAULT_SIDEBAR
+    wake_zone: bool = DEFAULT_WAKE_ZONE
     overlay: str = OVERLAY_NONE
     overlay_url: str = ""
     overlay_layers: str = ""
@@ -60,6 +63,7 @@ def settings_from_entry(entry: ConfigEntry) -> ShapeZonesSettings:
         trackers=list(merged.get(CONF_TRACKERS, [])),
         max_accuracy=int(merged.get(CONF_MAX_ACCURACY, DEFAULT_MAX_ACCURACY)),
         show_in_sidebar=bool(merged.get(CONF_SIDEBAR, DEFAULT_SIDEBAR)),
+        wake_zone=bool(merged.get(CONF_WAKE_ZONE, DEFAULT_WAKE_ZONE)),
         overlay=str(merged.get(CONF_OVERLAY, OVERLAY_NONE)),
         overlay_url=str(merged.get(CONF_OVERLAY_URL, "")),
         overlay_layers=str(merged.get(CONF_OVERLAY_LAYERS, "")),

@@ -34,6 +34,8 @@ class Zone:
     icon: str = "mdi:vector-polygon"
     color: str = "#03a9f4"
     tolerance: float = DEFAULT_TOLERANCE
+    # Id of the round Home Assistant zone created for this zone, if any.
+    wake_zone_id: str | None = None
     shape: Shape = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
