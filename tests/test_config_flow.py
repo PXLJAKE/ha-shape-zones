@@ -85,3 +85,38 @@ async def test_options_flow_needs_a_tracker(hass: HomeAssistant) -> None:
     )
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {CONF_TRACKERS: "no_trackers"}
+
+
+async def test_options_flow_overlay(hass: HomeAssistant) -> None:
+    """An extra map layer can be chosen; an own layer needs address and name."""
+    entry = MockConfigEntry(domain=DOMAIN, data={CONF_TRACKERS: ["person.jake"]})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {CONF_TRACKERS: ["person.jake"], CONF_MAX_ACCURACY: 100, "overlay": "custom"},
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"overlay_url": "overlay_incomplete"}
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            CONF_TRACKERS: ["person.jake"],
+            CONF_MAX_ACCURACY: 100,
+            "overlay": "custom",
+            "overlay_url": " https://example.org/wms ",
+            "overlay_layers": "parcels",
+        },
+    )
+    await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    settings = entry.runtime_data.settings
+    assert (settings.overlay, settings.overlay_url, settings.overlay_layers) == (
+        "custom",
+        "https://example.org/wms",
+        "parcels",
+    )

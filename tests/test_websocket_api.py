@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
 from custom_components.shape_zones.const import CONF_TRACKERS, DOMAIN
+from custom_components.shape_zones.websocket_api import overlay_config
 
 SQUARE = [[48.7, 9.1], [48.7, 9.102], [48.701, 9.102], [48.701, 9.1]]
 
@@ -126,6 +128,7 @@ async def test_not_loaded(hass: HomeAssistant, hass_ws_client: WebSocketGenerato
         {"type": "shape_zones/zones/create", "name": "X", "outer": SQUARE},
         {"type": "shape_zones/zones/update", "zone_id": zone_id},
         {"type": "shape_zones/zones/delete", "zone_id": zone_id},
+        {"type": "shape_zones/settings"},
     ):
         await client.send_json_auto_id(payload)
         assert (await client.receive_json())["error"]["code"] == "not_loaded"
@@ -188,3 +191,43 @@ async def test_export_not_loaded(hass: HomeAssistant, hass_ws_client: WebSocketG
     assert await hass.config_entries.async_unload(entry.entry_id)
     await client.send_json_auto_id({"type": "shape_zones/zones/export"})
     assert (await client.receive_json())["error"]["code"] == "not_loaded"
+
+
+async def test_settings_overlay(hass: HomeAssistant, hass_ws_client: WebSocketGenerator) -> None:
+    """The map learns which extra layer to show, with the licence year filled in."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_TRACKERS: ["person.jake"]},
+        options={CONF_TRACKERS: ["person.jake"], "overlay": "bw_alkis"},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "shape_zones/settings"})
+    overlay = (await client.receive_json())["result"]["overlay"]
+    assert overlay["layers"] == "nora:ALKIS_Basis_Vertrieb"
+    assert overlay["url"].startswith("https://owsproxy.lgl-bw.de/")
+    assert "{year}" not in overlay["attribution"]
+    assert str(dt_util.now().year) in overlay["attribution"]
+
+
+async def test_settings_without_overlay(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator
+) -> None:
+    """Without an extra layer the map gets nothing to show."""
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "shape_zones/settings"})
+    assert (await client.receive_json())["result"] == {"overlay": None}
+
+
+def test_overlay_config_variants() -> None:
+    """Own layers need an address; unknown presets are ignored."""
+    assert overlay_config("custom", "", "a") is None
+    assert overlay_config("custom", "https://x/wms", "a,b") == {
+        "url": "https://x/wms",
+        "layers": "a,b",
+        "attribution": "",
+        "min_zoom": 0,
+    }
+    assert overlay_config("gone", "", "") is None

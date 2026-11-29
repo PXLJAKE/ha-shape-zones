@@ -62,6 +62,101 @@ const TILES = {
     maxNativeZoom: 19,
   },
 };
+// Tolerance margin: the band of `tolerance` metres outside each zone edge,
+// drawn in the zone colour but lighter. Leaving only counts beyond it, so the
+// map shows exactly where somebody still counts as inside. It is drawn on its
+// own canvas: a thick outline with the zone itself cut out again.
+function createMarginLayer(L, getShapes) {
+  const Layer = L.Layer.extend({
+    onAdd(map) {
+      this._map = map;
+      const pane = map.getPane("szMargin") || map.createPane("szMargin");
+      pane.style.zIndex = 390;
+      pane.style.pointerEvents = "none";
+      this._canvas = L.DomUtil.create("canvas", "", pane);
+      map.on("moveend zoomend resize viewreset", this.redraw, this);
+      map.on("zoomstart", this._hide, this);
+      this.redraw();
+    },
+    onRemove(map) {
+      map.off("moveend zoomend resize viewreset", this.redraw, this);
+      map.off("zoomstart", this._hide, this);
+      this._canvas.remove();
+      this._map = null;
+    },
+    _hide() {
+      this._canvas.style.visibility = "hidden";
+    },
+    redraw() {
+      const map = this._map;
+      if (!map) return this;
+      const size = map.getSize();
+      const ratio = window.devicePixelRatio || 1;
+      const canvas = this._canvas;
+      canvas.width = size.x * ratio;
+      canvas.height = size.y * ratio;
+      canvas.style.width = `${size.x}px`;
+      canvas.style.height = `${size.y}px`;
+      L.DomUtil.setPosition(canvas, map.containerPointToLayerPoint([0, 0]));
+      canvas.style.visibility = "visible";
+      const ctx = canvas.getContext("2d");
+      const zoom = map.getZoom();
+      for (const shape of getShapes()) {
+        const tolerance = Number(shape.tolerance) || 0;
+        if (tolerance <= 0 || !shape.outer || shape.outer.length < 3) continue;
+        const metresPerPixel = (40075016.686 * Math.cos((shape.outer[0][0] * Math.PI) / 180)) / 2 ** (zoom + 8);
+        const path = new Path2D();
+        for (const ring of [shape.outer, ...(shape.holes || [])]) {
+          ring.forEach((pt, i) => {
+            const p = map.latLngToContainerPoint(pt);
+            if (i) path.lineTo(p.x, p.y);
+            else path.moveTo(p.x, p.y);
+          });
+          path.closePath();
+        }
+        const width = (2 * tolerance) / metresPerPixel;
+        // The light band, plus a thin line on its outer edge (where leaving counts).
+        for (const [outerWidth, innerWidth, alpha] of [[width, 0, 0.14], [width + 3, width, 0.6]]) {
+          const layer = document.createElement("canvas");
+          layer.width = canvas.width;
+          layer.height = canvas.height;
+          const b = layer.getContext("2d");
+          b.setTransform(ratio, 0, 0, ratio, 0, 0);
+          b.strokeStyle = shape.color || "#03a9f4";
+          b.lineJoin = "round";
+          b.lineWidth = outerWidth;
+          b.stroke(path);
+          b.globalCompositeOperation = "destination-out";
+          if (innerWidth) {
+            b.lineWidth = innerWidth;
+            b.stroke(path);
+          }
+          b.fill(path, "evenodd");
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(layer, 0, 0);
+        }
+      }
+      return this;
+    },
+  });
+  return new Layer();
+}
+
+// Optional extra layer from the settings, e.g. cadastral parcel boundaries
+// from a free WMS service of the state survey office.
+function createOverlayLayer(L, overlay) {
+  return L.tileLayer.wms(overlay.url, {
+    layers: overlay.layers,
+    format: "image/png",
+    transparent: true,
+    version: "1.3.0",
+    attribution: overlay.attribution || "",
+    minZoom: overlay.min_zoom || 0,
+    maxZoom: 20,
+    zIndex: 5,
+  });
+}
+
 const TOKEN_REFRESH_MS = 20 * 60 * 1000;
 let tilesToken = null;
 function mapTilesToken(hass, force = false) {
@@ -207,8 +302,15 @@ class ShapeZonesCard extends HTMLElement {
     const dark = Boolean(this._hass.themes && this._hass.themes.darkMode);
     el.classList.toggle("dark", dark && !this._config.satellite);
     addBaseLayer(L, this._map, this._hass, this._config.satellite ? "satellite" : "map");
+    this._margin = createMarginLayer(L, () => this._zones || []).addTo(this._map);
     this._zoneLayer = L.layerGroup().addTo(this._map);
     this._peopleLayer = L.layerGroup().addTo(this._map);
+    this._hass
+      .callWS({ type: "shape_zones/settings" })
+      .then((s) => {
+        if (s && s.overlay && this._map) createOverlayLayer(L, s.overlay).addTo(this._map);
+      })
+      .catch(() => {}); // no extra layer configured or older backend
     new ResizeObserver(() => this._map && this._map.invalidateSize()).observe(el);
     this._drawZones(true);
     this._lastKey = null; // the map is new: draw people even if nothing changed
@@ -230,6 +332,7 @@ class ShapeZonesCard extends HTMLElement {
   _drawZones(fit) {
     if (!this._map || !this._zones) return;
     const L = window.L;
+    this._margin.redraw();
     this._zoneLayer.clearLayers();
     for (const z of this._zones) {
       L.polygon([z.outer, ...z.holes], { color: z.color, weight: 2, fillOpacity: 0.2 })

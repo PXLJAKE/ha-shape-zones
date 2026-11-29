@@ -30,17 +30,24 @@
         "data": {
           "trackers": "Personen und Geräte",
           "max_accuracy": "Positionen ignorieren, die ungenauer sind als",
-          "show_in_sidebar": "Editor in der Seitenleiste anzeigen"
+          "show_in_sidebar": "Editor in der Seitenleiste anzeigen",
+          "overlay": "Zusätzliche Kartenebene",
+          "overlay_url": "Eigene Ebene: WMS-Adresse",
+          "overlay_layers": "Eigene Ebene: Layer-Namen"
         },
         "data_description": {
           "trackers": "Shape Zones prüft nur diese. Wähle wenn möglich Personen: Home Assistant nimmt dann automatisch das beste Gerät dieser Person.",
           "max_accuracy": "Handys melden eine Position plus Ungenauigkeit, z. B. „plus/minus 40 m“. Schlechtere Meldungen werden ignoriert, damit ein einzelner Ausreißer niemanden aus einer Zone wirft. 100 m passen für die meisten Handys.",
-          "show_in_sidebar": "Aus: Der Editor bleibt über den Link „Öffnen“ bei den Shape-Zones-Geräten erreichbar."
+          "show_in_sidebar": "Aus: Der Editor bleibt über den Link „Öffnen“ bei den Shape-Zones-Geräten erreichbar.",
+          "overlay": "Blendet z. B. Flurstücksgrenzen über der Karte ein, damit du dein Grundstück genau nachzeichnen kannst. Die Daten kommen direkt vom Anbieter, Shape Zones speichert nichts davon.",
+          "overlay_url": "Nur bei „Eigene WMS-Ebene“: die Adresse des Kartendienstes (WMS), z. B. vom Geoportal deines Bundeslandes.",
+          "overlay_layers": "Nur bei „Eigene WMS-Ebene“: Name des Layers aus dem Dienst, mehrere mit Komma getrennt."
         }
       }
     },
     "error": {
-      "no_trackers": "Wähle mindestens eine Person oder ein Gerät."
+      "no_trackers": "Wähle mindestens eine Person oder ein Gerät.",
+      "overlay_incomplete": "Für eine eigene Ebene braucht es eine Adresse, die mit https:// beginnt, und mindestens einen Layer-Namen."
     }
   },
   "entity": {
@@ -58,6 +65,15 @@
         "state": {
           "outside": "In keiner Zone"
         }
+      }
+    }
+  },
+  "selector": {
+    "overlay": {
+      "options": {
+        "none": "Keine",
+        "bw_alkis": "Flurstücke Baden-Württemberg (LGL, Open Data)",
+        "custom": "Eigene WMS-Ebene"
       }
     }
   }
