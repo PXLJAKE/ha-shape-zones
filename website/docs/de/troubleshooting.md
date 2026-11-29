@@ -20,7 +20,7 @@
 
 - Weiter hineinzoomen. Die meisten Dienste liefern Grenzen erst ab einer bestimmten Zoomstufe, siehe [Tabelle](parcels.md#verfugbare-regionen).
 - Prüfen, ob der Knopf **Zusatzebene** an ist.
-- Prüfen, ob die Region gewählt ist, in der deine Zonen liegen.
+- Im Editor links unter den Zonen prüfen, ob die Region gewählt ist, in der deine Zonen liegen.
 - Die Dienste gehören den Vermessungsämtern und können wegen Wartung ausfallen.
 
 ## Eine Person ist nie in einer Zone

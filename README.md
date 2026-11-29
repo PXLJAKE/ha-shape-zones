@@ -60,7 +60,8 @@ Später änderbar unter **Einstellungen → Geräte & Dienste → Shape Zones �
 | Positionen ignorieren, die ungenauer sind als | 100 m | Ein einzelner ungenauer Ausreißer wirft niemanden aus einer Zone. |
 | Editor in der Seitenleiste anzeigen | an | Aus: Editor über „Öffnen“ bei den Shape-Zones-Geräten. |
 | Runde Weck-Zone für neue Zonen anlegen | aus | Siehe oben. |
-| Flurstücksgrenzen auf der Karte | keine | Erst Land, dann Region wählen, oder eigene WMS-Ebene. |
+
+Die Flurstücksgrenzen wählst du direkt im Editor, links unter der Zonenliste.
 
 ## Entitäten
 
@@ -118,7 +119,8 @@ Or by hand: HACS → **⋮ → Custom repositories** → add `https://github.com
 | Ignore positions less accurate than | 100 m | A single inaccurate fix does not throw anybody out of a zone. |
 | Show the editor in the sidebar | on | When off, open the editor with "Open" on the Shape Zones devices. |
 | Create a round wake-up zone for new zones | off | See above. |
-| Parcel boundaries on the map | none | Choose the country, then the region, or your own WMS layer. |
+
+The parcel boundaries are chosen directly in the editor, on the left below the list of zones.
 
 ### Entities
 

@@ -4,11 +4,10 @@ To trace your property exactly, Shape Zones can show the official parcel boundar
 
 ## Switch it on
 
-1. **Settings → Devices & services → Shape Zones → Configure.**
-2. Choose your country under **Parcel boundaries on the map**.
-3. Where a country has several services, choose your region in the next step.
+1. Open **Shape Zones** in the sidebar.
+2. On the left, below the list of zones, choose your region under **Parcel boundaries**. The list is grouped by country.
 
-In the editor and on the card the button **Overlay** then switches the layer on and off. The boundaries only appear when you zoom in far enough. How far depends on the service, see the table.
+The boundaries show at once, no restart needed. In the editor and on the card the button **Overlay** switches the layer on and off. The boundaries only appear when you zoom in far enough. How far depends on the service, see the table.
 
 ## Available regions
 
@@ -41,7 +40,7 @@ The required credit of each provider is shown at the bottom of the map while the
 
 ## Your own WMS layer
 
-For other regions choose **Own WMS layer** as country and enter:
+For other regions choose **Own WMS layer** at the end of the list, enter the following and press **Save**:
 
 - **WMS address**: starts with `https://`, without the part from `?` on.
 - **Layer names**: the name of the layer in the service, several separated by commas.

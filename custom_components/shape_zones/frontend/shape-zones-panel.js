@@ -42,6 +42,14 @@ const TEXT = {
     importSkipped: "Übersprungen",
     importAll: "Alle übernehmen",
     imported: "Zonen importiert.",
+    parcels: "Flurstücksgrenzen",
+    parcelsHelp: "Blendet die amtlichen Grundstücksgrenzen über der Karte ein, damit du genau nachzeichnen kannst. Sie erscheinen erst, wenn du weit hineinzoomst.",
+    none: "Keine",
+    customWms: "Eigene WMS-Ebene",
+    wmsUrl: "WMS-Adresse (beginnt mit https://)",
+    wmsLayers: "Layer-Namen, mit Komma getrennt",
+    wmsIncomplete: "Es braucht eine Adresse, die mit https:// beginnt, und mindestens einen Layer-Namen.",
+    countries: { de: "Deutschland", at: "Österreich", be: "Belgien", nl: "Niederlande" },
   },
   en: {
     title: "Shape Zones",
@@ -79,6 +87,14 @@ const TEXT = {
     importSkipped: "Skipped",
     importAll: "Add all",
     imported: "Zones imported.",
+    parcels: "Parcel boundaries",
+    parcelsHelp: "Shows the official property boundaries over the map, so you can trace them exactly. They appear once you zoom in far enough.",
+    none: "None",
+    customWms: "Own WMS layer",
+    wmsUrl: "WMS address (starts with https://)",
+    wmsLayers: "Layer names, separated by commas",
+    wmsIncomplete: "An address starting with https:// and at least one layer name are needed.",
+    countries: { de: "Germany", at: "Austria", be: "Belgium", nl: "Netherlands" },
   },
 };
 
@@ -352,6 +368,7 @@ class ShapeZonesPanel extends HTMLElement {
         .zone .meta { font-size: 13px; color: var(--secondary-text-color); }
         .help { font-size: 14px; color: var(--secondary-text-color); line-height: 1.4; margin: 8px 0; }
         label { display: block; font-size: 13px; color: var(--secondary-text-color); margin-top: 12px; }
+        select { width: 100%; box-sizing: border-box; font: inherit; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--divider-color, #ccc); background: var(--primary-background-color); color: var(--primary-text-color); }
         input[type=text], input[type=number] { width: 100%; box-sizing: border-box; font: inherit; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--divider-color, #ccc); background: var(--primary-background-color); color: var(--primary-text-color); }
         input[type=color] { width: 48px; height: 36px; border: 0; background: none; padding: 0; }
         input[type=range] { width: 100%; }
@@ -457,11 +474,59 @@ class ShapeZonesPanel extends HTMLElement {
     } catch (err) {
       return; // older backend or not loaded: simply no extra layer
     }
-    if (!settings || !settings.overlay) return;
-    this._overlay = createOverlayLayer(this.L, settings.overlay).addTo(this._map);
+    this._settings = settings || {};
+    this._applyOverlay(this._settings.overlay);
+    if (this._mode === "view") this._renderAside();
+  }
+
+  // Show the chosen parcel map (or none) and switch it on.
+  _applyOverlay(overlay) {
+    if (this._overlay) {
+      this._overlay.remove();
+      this._overlay = null;
+    }
     const btn = this.shadowRoot.querySelector(".layers button[data-overlay]");
-    btn.hidden = false;
-    btn.classList.add("active");
+    btn.hidden = !overlay;
+    btn.classList.toggle("active", Boolean(overlay));
+    if (overlay) this._overlay = createOverlayLayer(this.L, overlay).addTo(this._map);
+  }
+
+  async _chooseOverlay(key, url = "", layers = "") {
+    try {
+      const res = await this._hass.callWS({ type: "shape_zones/settings/overlay", overlay: key, url, layers });
+      Object.assign(this._settings, { overlay: res.overlay, overlay_key: key, overlay_url: url, overlay_layers: layers });
+      this._overlayCustom = false;
+      this._wmsDraft = null;
+      this._applyOverlay(res.overlay);
+      this._message = { text: this._t.saved, error: false };
+    } catch (err) {
+      this._message = { text: err.code === "overlay_incomplete" ? this._t.wmsIncomplete : (err.message || String(err)), error: true };
+    }
+    this._renderAside();
+  }
+
+  _parcelSection() {
+    const t = this._t;
+    const s = this._settings;
+    if (!s || !s.overlay_choices || (this._hass.user && this._hass.user.is_admin === false)) return "";
+    const current = this._overlayCustom ? "custom" : (s.overlay_key || "none");
+    const groups = {};
+    for (const c of s.overlay_choices) (groups[c.country] = groups[c.country] || []).push(c);
+    const opt = (value, label) => `<option value="${escapeHtml(value)}" ${value === current ? "selected" : ""}>${escapeHtml(label)}</option>`;
+    const options = [
+      opt("none", t.none),
+      ...Object.entries(groups).map(([country, list]) =>
+        `<optgroup label="${escapeHtml(t.countries[country] || country.toUpperCase())}">${list.map((c) => opt(c.key, c.name)).join("")}</optgroup>`),
+      opt("custom", t.customWms),
+    ].join("");
+    const draft = this._wmsDraft || { url: s.overlay_url || "", layers: s.overlay_layers || "" };
+    const custom = current === "custom" ? `
+      <label>${escapeHtml(t.wmsUrl)}<input type="text" name="wms_url" value="${escapeHtml(draft.url)}"></label>
+      <label>${escapeHtml(t.wmsLayers)}<input type="text" name="wms_layers" value="${escapeHtml(draft.layers)}"></label>
+      <div class="row"><button class="primary" data-act="wms">${escapeHtml(t.save)}</button></div>` : "";
+    return `<h4>${escapeHtml(t.parcels)}</h4>
+      <select name="overlay">${options}</select>
+      <p class="help">${escapeHtml(t.parcelsHelp)}</p>${custom}`;
   }
 
   _toggleOverlay() {
@@ -787,10 +852,28 @@ class ShapeZonesPanel extends HTMLElement {
           <button data-act="import">${escapeHtml(t.import)}</button>
           ${this._zones.length ? `<button data-act="export">${escapeHtml(t.export)}</button>` : ""}
           <input type="file" accept=".geojson,.json,.kml,application/geo+json,application/vnd.google-earth.kml+xml" hidden>
-        </div>${list}`;
+        </div>${list}${this._parcelSection()}`;
       const file = this._aside.querySelector("input[type=file]");
       file.addEventListener("change", () => file.files[0] && this._readImport(file.files[0]));
-      this._bind({ new: () => this._startDraw(), import: () => file.click(), export: () => this._export() });
+      this._bind({
+        new: () => this._startDraw(),
+        import: () => file.click(),
+        export: () => this._export(),
+        wms: () => {
+          const url = this._aside.querySelector("[name=wms_url]").value.trim();
+          const layers = this._aside.querySelector("[name=wms_layers]").value.trim();
+          this._wmsDraft = { url, layers }; // keep what was typed if it is refused
+          this._chooseOverlay("custom", url, layers);
+        },
+      });
+      const sel = this._aside.querySelector("select[name=overlay]");
+      if (sel) sel.addEventListener("change", () => {
+        if (sel.value === "custom") {
+          this._overlayCustom = true;
+          this._message = null;
+          this._renderAside();
+        } else this._chooseOverlay(sel.value);
+      });
       this._aside.querySelectorAll(".zone").forEach((el) => {
         const open = () => this._startEdit(this._zones.find((z) => z.id === el.dataset.id));
         el.addEventListener("click", open);

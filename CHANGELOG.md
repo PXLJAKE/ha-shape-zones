@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 – parcel map chosen in the editor
+
+### Changed
+
+- The parcel boundaries are chosen in the editor, on the left below the list of zones, grouped by country. The choice applies at once, without reloading Shape Zones. Own WMS layers are entered there too.
+- The parcel map is no longer part of the Configure dialog. An existing choice is kept.
+
 ## 0.1.2 – clean removal
 
 ### Fixed

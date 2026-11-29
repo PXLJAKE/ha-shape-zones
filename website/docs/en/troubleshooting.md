@@ -20,7 +20,7 @@
 
 - Zoom in further. Most services only deliver boundaries from a certain zoom, see the [table](parcels.md#available-regions).
 - Check whether the **Overlay** button is on.
-- Check whether you chose the region your zones lie in.
+- Check in the editor, on the left below the zones, whether you chose the region your zones lie in.
 - The services belong to the surveying offices and can be down for maintenance.
 
 ## A person is never in a zone
