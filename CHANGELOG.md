@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0 – first stable version
+
+Everything from the four preview versions, now as a regular release for the HACS default list. No functional changes since 0.1.0-beta.4.
+
+### Added
+
+- README in German and English with current screenshots.
+- Documentation website (English and German). Every stable release carries it as `shape-zones-docs-<version>.zip`.
+
 ## 0.1.0-beta.4 – parcel maps for more regions, round wake-up zones (pre-release)
 
 ### Added
