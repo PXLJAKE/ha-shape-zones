@@ -2,6 +2,10 @@
 
 The authoritative list is [CHANGELOG.md](https://github.com/PXLJAKE/ha-shape-zones/blob/main/CHANGELOG.md) in the repository. Releases are published on the [releases page](https://github.com/PXLJAKE/ha-shape-zones/releases).
 
+## 0.2.1
+
+- Real screenshots from Home Assistant in the README and on this website. Hamburg parcel boundaries checked on a real map. No change to the integration itself.
+
 ## 0.2.0
 
 - The parcel boundaries are now chosen in the editor, on the left below the zones, and show at once. They are no longer in the Configure dialog.
