@@ -8,11 +8,14 @@ Die Einstellungen wählst du beim Einrichten. Ändern kannst du sie später unte
 | Positionen ignorieren, die ungenauer sind als | 100 m | Handys melden eine Position plus Ungenauigkeit, z. B. „plus/minus 40 m“. Schlechtere Meldungen werden ignoriert, damit ein einzelner Ausreißer niemanden aus einer Zone wirft. Erlaubt: 10 bis 1000 m. |
 | Editor in der Seitenleiste anzeigen | an | Aus: Der Editor bleibt über den Link **Öffnen** bei den Shape-Zones-Geräten erreichbar. |
 | Runde Weck-Zone für neue Zonen anlegen | aus | Siehe [Handys und die Weck-Zone](wake-zone.md). |
-| Flurstücksgrenzen auf der Karte | keine | Nur unter **Konfigurieren**. Siehe [Flurstücksgrenzen](parcels.md). |
 
 ## Später weitere Personen hinzufügen
 
 **Konfigurieren** öffnen und sie bei **Personen und Geräte** ergänzen. Zonen musst du dafür nicht neu zeichnen: Jede Zone gilt für alle in dieser Liste.
+
+## Flurstücksgrenzen
+
+Die Flurstücks-Ebene wählst du direkt im Editor, links unter der Zonenliste. Siehe [Flurstücksgrenzen](parcels.md).
 
 ## Einstellungen pro Zone
 

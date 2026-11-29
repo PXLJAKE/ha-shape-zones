@@ -13,7 +13,6 @@ from custom_components.shape_zones.const import (
     CONF_TRACKERS,
     DOMAIN,
 )
-from custom_components.shape_zones.overlays import OVERLAYS, Overlay
 
 
 async def test_user_flow_creates_entry(hass: HomeAssistant) -> None:
@@ -89,94 +88,21 @@ async def test_options_flow_needs_a_tracker(hass: HomeAssistant) -> None:
     assert result["errors"] == {CONF_TRACKERS: "no_trackers"}
 
 
-async def _open_options(hass: HomeAssistant, overlay: str | None = None):
-    options = {CONF_TRACKERS: ["person.jake"]}
-    if overlay:
-        options["overlay"] = overlay
-    entry = MockConfigEntry(domain=DOMAIN, data={CONF_TRACKERS: ["person.jake"]}, options=options)
+async def test_options_keep_the_parcel_map(hass: HomeAssistant) -> None:
+    """The parcel map is chosen in the editor; the options leave it alone."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={CONF_TRACKERS: ["person.jake"]},
+        options={CONF_TRACKERS: ["person.jake"], "overlay": "de/bw"},
+    )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    return entry, await hass.config_entries.options.async_init(entry.entry_id)
-
-
-FIRST_PAGE = {CONF_TRACKERS: ["person.jake"], CONF_MAX_ACCURACY: 100}
-
-
-async def test_options_overlay_own_wms(hass: HomeAssistant) -> None:
-    """An own layer asks for address and layer name and checks both."""
-    entry, result = await _open_options(hass)
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {**FIRST_PAGE, "overlay_country": "custom"}
-    )
-    assert result["step_id"] == "overlay_custom"
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"overlay_url": "example.org", "overlay_layers": "x"}
-    )
-    assert result["errors"] == {"base": "overlay_incomplete"}
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        {"overlay_url": " https://example.org/wms ", "overlay_layers": " parcels "},
-    )
-    await hass.async_block_till_done()
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    settings = entry.runtime_data.settings
-    assert (settings.overlay, settings.overlay_url, settings.overlay_layers) == (
-        "custom",
-        "https://example.org/wms",
-        "parcels",
-    )
-
-
-async def test_options_overlay_region(hass: HomeAssistant, monkeypatch) -> None:
-    """A country with several regions asks for the region in a second step."""
-    two = {
-        "a": Overlay(name="Zeta", url="https://a", layers="a", attribution=""),
-        "b": Overlay(name="Alpha", url="https://b", layers="b", attribution=""),
-    }
-    monkeypatch.setitem(OVERLAYS, "xx", two)
-    entry, result = await _open_options(hass, "xx/a")
-    schema = result["data_schema"].schema
-    assert next(k for k in schema if k == "overlay_country").default() == "xx"
-
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {**FIRST_PAGE, "overlay_country": "xx"}
-    )
-    assert result["step_id"] == "overlay_region"
-    region = next(k for k in result["data_schema"].schema if k == "overlay_region")
-    assert region.default() == "a"
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"overlay_region": "b"}
-    )
-    await hass.async_block_till_done()
-    assert entry.runtime_data.settings.overlay == "xx/b"
-
-
-async def test_options_overlay_single_region_and_none(hass: HomeAssistant, monkeypatch) -> None:
-    """A country with one layer needs no second step; "none" switches it off."""
-    monkeypatch.setitem(
-        OVERLAYS, "yy", {"all": Overlay(name="Y", url="https://y", layers="y", attribution="")}
-    )
-    entry, result = await _open_options(hass, "bw_alkis")
-    schema = result["data_schema"].schema
-    assert next(k for k in schema if k == "overlay_country").default() == "de"
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {**FIRST_PAGE, "overlay_country": "yy"}
-    )
-    await hass.async_block_till_done()
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.runtime_data.settings.overlay == "yy/all"
-
     result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert "overlay_country" not in result["data_schema"].schema
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {**FIRST_PAGE, "overlay_country": "none"}
+        result["flow_id"], {CONF_TRACKERS: ["person.jake"], CONF_MAX_ACCURACY: 80}
     )
     await hass.async_block_till_done()
-    assert entry.runtime_data.settings.overlay == "none"
-
-
-async def test_options_overlay_unknown_country_is_none(hass: HomeAssistant) -> None:
-    """A stored layer that no longer exists shows as "none"."""
-    _entry, result = await _open_options(hass, "zz/gone")
-    schema = result["data_schema"].schema
-    assert next(k for k in schema if k == "overlay_country").default() == "none"
+    assert entry.runtime_data.settings.overlay == "de/bw"
+    assert entry.runtime_data.settings.max_accuracy == 80

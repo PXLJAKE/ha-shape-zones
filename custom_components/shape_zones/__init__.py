@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
@@ -117,5 +117,17 @@ async def async_remove_entry(hass: HomeAssistant, entry: ShapeZonesConfigEntry) 
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: ShapeZonesConfigEntry) -> None:
-    """Reload when the options change, so new settings apply at once."""
+    """Apply changed options at once.
+
+    A new parcel map (chosen in the editor) needs no reload; anything else
+    reloads the entry.
+    """
+    new = settings_from_entry(entry)
+    old = entry.runtime_data.settings
+    same_apart_from_map = replace(
+        old, overlay=new.overlay, overlay_url=new.overlay_url, overlay_layers=new.overlay_layers
+    )
+    if same_apart_from_map == new:
+        entry.runtime_data.settings = new
+        return
     await hass.config_entries.async_reload(entry.entry_id)

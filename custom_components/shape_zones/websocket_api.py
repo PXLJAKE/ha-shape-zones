@@ -11,10 +11,18 @@ from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
 from . import wake_zone
-from .const import DOMAIN, MAX_TOLERANCE, OVERLAY_CUSTOM, OVERLAY_NONE
+from .const import (
+    CONF_OVERLAY,
+    CONF_OVERLAY_LAYERS,
+    CONF_OVERLAY_URL,
+    DOMAIN,
+    MAX_TOLERANCE,
+    OVERLAY_CUSTOM,
+    OVERLAY_NONE,
+)
 from .geometry import ShapeError
 from .importer import ZoneFileError, parse, to_geojson
-from .overlays import get_overlay
+from .overlays import LEGACY_KEYS, OVERLAYS, get_overlay
 from .store import ZoneStore
 
 POINT = vol.All(vol.ExactSequence([vol.Coerce(float), vol.Coerce(float)]), list)
@@ -41,6 +49,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_import_preview)
     websocket_api.async_register_command(hass, ws_export)
     websocket_api.async_register_command(hass, ws_settings)
+    websocket_api.async_register_command(hass, ws_set_overlay)
 
 
 def _store(hass: HomeAssistant) -> ZoneStore | None:
@@ -220,6 +229,59 @@ def ws_settings(
         {
             "overlay": overlay_config(
                 settings.overlay, settings.overlay_url, settings.overlay_layers
-            )
+            ),
+            # For the choice in the editor: what is set and what can be chosen.
+            "overlay_key": LEGACY_KEYS.get(settings.overlay, settings.overlay),
+            "overlay_url": settings.overlay_url,
+            "overlay_layers": settings.overlay_layers,
+            "overlay_choices": [
+                {"key": f"{country}/{region}", "country": country, "name": layer.name}
+                for country, regions in sorted(OVERLAYS.items())
+                for region, layer in sorted(regions.items(), key=lambda item: item[1].name)
+            ],
         },
     )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/settings/overlay",
+        vol.Required("overlay"): cv.string,
+        vol.Optional("url", default=""): vol.All(cv.string, vol.Strip),
+        vol.Optional("layers", default=""): vol.All(cv.string, vol.Strip),
+    }
+)
+@websocket_api.require_admin
+@callback
+def ws_set_overlay(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Choose the parcel map from the editor. Takes effect without a restart."""
+    entries = hass.config_entries.async_loaded_entries(DOMAIN)
+    if not entries:
+        _not_loaded(connection, msg)
+        return
+    overlay, url, layers = msg["overlay"], "", ""
+    if overlay == OVERLAY_CUSTOM:
+        url, layers = msg["url"], msg["layers"]
+        if not url.startswith(("https://", "http://")) or not layers:
+            connection.send_error(
+                msg["id"],
+                "overlay_incomplete",
+                "Es braucht eine Adresse, die mit https:// beginnt, und einen Layer-Namen.",
+            )
+            return
+    elif overlay != OVERLAY_NONE and get_overlay(overlay) is None:
+        connection.send_error(msg["id"], "unknown_overlay", f"Unbekannte Ebene: {overlay}")
+        return
+    entry = entries[0]
+    hass.config_entries.async_update_entry(
+        entry,
+        options={
+            **entry.options,
+            CONF_OVERLAY: overlay,
+            CONF_OVERLAY_URL: url,
+            CONF_OVERLAY_LAYERS: layers,
+        },
+    )
+    connection.send_result(msg["id"], {"overlay": overlay_config(overlay, url, layers)})

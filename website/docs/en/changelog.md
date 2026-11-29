@@ -2,6 +2,10 @@
 
 The authoritative list is [CHANGELOG.md](https://github.com/PXLJAKE/ha-shape-zones/blob/main/CHANGELOG.md) in the repository. Releases are published on the [releases page](https://github.com/PXLJAKE/ha-shape-zones/releases).
 
+## 0.2.0
+
+- The parcel boundaries are now chosen in the editor, on the left below the zones, and show at once. They are no longer in the Configure dialog.
+
 ## 0.1.2
 
 - Deleting Shape Zones now also deletes its zones and round wake-up zones. Before, the zones came back when Shape Zones was added again.

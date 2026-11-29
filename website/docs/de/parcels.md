@@ -4,11 +4,10 @@ Damit du dein Grundstück genau nachzeichnen kannst, blendet Shape Zones auf Wun
 
 ## Einschalten
 
-1. **Einstellungen → Geräte & Dienste → Shape Zones → Konfigurieren.**
-2. Bei **Flurstücksgrenzen auf der Karte** dein Land wählen.
-3. Gibt es im Land mehrere Dienste, im nächsten Schritt deine Region wählen.
+1. **Shape Zones** in der Seitenleiste öffnen.
+2. Links unter der Zonenliste bei **Flurstücksgrenzen** deine Region wählen. Die Liste ist nach Ländern sortiert.
 
-Im Editor und auf der Karte schaltet dann der Knopf **Zusatzebene** die Grenzen ein und aus. Sie erscheinen erst, wenn du weit genug hineinzoomst. Wie weit, hängt vom Dienst ab, siehe Tabelle.
+Die Grenzen erscheinen sofort, ohne Neustart. Im Editor und auf der Karte schaltet der Knopf **Zusatzebene** sie ein und aus. Sie erscheinen erst, wenn du weit genug hineinzoomst. Wie weit, hängt vom Dienst ab, siehe Tabelle.
 
 ## Verfügbare Regionen
 
@@ -41,7 +40,7 @@ Den vorgeschriebenen Quellenvermerk jedes Anbieters zeigt die Karte unten an, so
 
 ## Eigene WMS-Ebene
 
-Für andere Regionen als Land **Eigene WMS-Ebene** wählen und eintragen:
+Für andere Regionen am Ende der Liste **Eigene WMS-Ebene** wählen, Folgendes eintragen und **Speichern**:
 
 - **WMS-Adresse**: beginnt mit `https://`, ohne den Teil ab `?`.
 - **Layer-Namen**: Name des Layers aus dem Dienst, mehrere mit Komma getrennt.

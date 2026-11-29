@@ -218,7 +218,12 @@ async def test_settings_without_overlay(
     await _setup(hass)
     client = await hass_ws_client(hass)
     await client.send_json_auto_id({"type": "shape_zones/settings"})
-    assert (await client.receive_json())["result"] == {"overlay": None}
+    result = (await client.receive_json())["result"]
+    assert result["overlay"] is None
+    assert result["overlay_key"] == "none"
+    assert {"key": "de/bw", "country": "de", "name": "Baden-Württemberg"} in result[
+        "overlay_choices"
+    ]
 
 
 def test_overlay_config_variants() -> None:
@@ -233,3 +238,62 @@ def test_overlay_config_variants() -> None:
     }
     assert overlay_config("de/bw", "", "")["layers"] == "nora:ALKIS_Basis_Vertrieb"
     assert overlay_config("gone", "", "") is None
+
+
+async def test_choose_overlay_in_editor(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator
+) -> None:
+    """The editor sets the parcel map; it applies without reloading the entry."""
+    entry = await _setup(hass)
+    tracker = entry.runtime_data.tracker
+    client = await hass_ws_client(hass)
+
+    await client.send_json_auto_id({"type": "shape_zones/settings/overlay", "overlay": "de/by"})
+    result = (await client.receive_json())["result"]
+    assert result["overlay"]["url"].startswith("https://geoservices.bayern.de/")
+    await hass.async_block_till_done()
+    assert entry.runtime_data.settings.overlay == "de/by"
+    assert entry.runtime_data.tracker is tracker  # not reloaded
+
+    await client.send_json_auto_id(
+        {"type": "shape_zones/settings/overlay", "overlay": "custom", "url": "example.org"}
+    )
+    assert (await client.receive_json())["error"]["code"] == "overlay_incomplete"
+
+    await client.send_json_auto_id({"type": "shape_zones/settings/overlay", "overlay": "xx/yy"})
+    assert (await client.receive_json())["error"]["code"] == "unknown_overlay"
+
+    await client.send_json_auto_id(
+        {
+            "type": "shape_zones/settings/overlay",
+            "overlay": "custom",
+            "url": " https://example.org/wms ",
+            "layers": " parcels ",
+        }
+    )
+    assert (await client.receive_json())["success"]
+    await hass.async_block_till_done()
+    settings = entry.runtime_data.settings
+    assert (settings.overlay, settings.overlay_url, settings.overlay_layers) == (
+        "custom",
+        "https://example.org/wms",
+        "parcels",
+    )
+
+    await client.send_json_auto_id({"type": "shape_zones/settings/overlay", "overlay": "none"})
+    assert (await client.receive_json())["result"] == {"overlay": None}
+
+
+async def test_choose_overlay_admin_only_and_not_loaded(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, hass_read_only_access_token: str
+) -> None:
+    """Only admins choose the map, and only while Shape Zones runs."""
+    entry = await _setup(hass)
+    client = await hass_ws_client(hass, hass_read_only_access_token)
+    await client.send_json_auto_id({"type": "shape_zones/settings/overlay", "overlay": "none"})
+    assert (await client.receive_json())["error"]["code"] == "unauthorized"
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    admin = await hass_ws_client(hass)
+    await admin.send_json_auto_id({"type": "shape_zones/settings/overlay", "overlay": "none"})
+    assert (await admin.receive_json())["error"]["code"] == "not_loaded"
