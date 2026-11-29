@@ -16,6 +16,9 @@ import voluptuous as vol
 
 from .const import (
     CONF_MAX_ACCURACY,
+    CONF_OVERLAY,
+    CONF_OVERLAY_LAYERS,
+    CONF_OVERLAY_URL,
     CONF_SIDEBAR,
     CONF_TRACKERS,
     DEFAULT_MAX_ACCURACY,
@@ -23,6 +26,9 @@ from .const import (
     DOMAIN,
     MAX_MAX_ACCURACY,
     MIN_MAX_ACCURACY,
+    OVERLAY_CUSTOM,
+    OVERLAY_NONE,
+    OVERLAY_PRESETS,
     TRACKER_DOMAINS,
 )
 
@@ -46,6 +52,37 @@ def _schema(trackers: list[str], max_accuracy: int, sidebar: bool) -> vol.Schema
             vol.Required(CONF_SIDEBAR, default=sidebar): selector.BooleanSelector(),
         }
     )
+
+
+def _overlay_schema(overlay: str, url: str, layers: str) -> dict[Any, Any]:
+    """Extra map layer fields, only offered in the options."""
+    return {
+        vol.Required(CONF_OVERLAY, default=overlay): selector.SelectSelector(
+            selector.SelectSelectorConfig(
+                options=[OVERLAY_NONE, *OVERLAY_PRESETS, OVERLAY_CUSTOM],
+                translation_key=CONF_OVERLAY,
+                mode=selector.SelectSelectorMode.DROPDOWN,
+            )
+        ),
+        vol.Optional(CONF_OVERLAY_URL, description={"suggested_value": url}): (
+            selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.URL))
+        ),
+        vol.Optional(CONF_OVERLAY_LAYERS, description={"suggested_value": layers}): (
+            selector.TextSelector()
+        ),
+    }
+
+
+def _clean_overlay(user_input: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
+    """Normalise the extra layer fields and check the own address."""
+    overlay = user_input.get(CONF_OVERLAY, OVERLAY_NONE)
+    url = (user_input.get(CONF_OVERLAY_URL) or "").strip()
+    layers = (user_input.get(CONF_OVERLAY_LAYERS) or "").strip()
+    errors: dict[str, str] = {}
+    if overlay == OVERLAY_CUSTOM and (not url.startswith(("https://", "http://")) or not layers):
+        errors[CONF_OVERLAY_URL] = "overlay_incomplete"
+    data = {CONF_OVERLAY: overlay, CONF_OVERLAY_URL: url, CONF_OVERLAY_LAYERS: layers}
+    return data, errors
 
 
 def _clean(user_input: dict[str, Any]) -> dict[str, Any]:
@@ -98,20 +135,25 @@ class ShapeZonesOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Show the same form as during setup, filled with the current values."""
         errors: dict[str, str] = {}
+        current = {**self.config_entry.data, **self.config_entry.options}
         if user_input is not None:
             data = _clean(user_input)
+            overlay, errors = _clean_overlay(user_input)
             if not data[CONF_TRACKERS]:
                 errors[CONF_TRACKERS] = "no_trackers"
-            else:
-                return self.async_create_entry(data=data)
+            if not errors:
+                return self.async_create_entry(data={**data, **overlay})
+            current = {**current, **user_input}
 
-        current = {**self.config_entry.data, **self.config_entry.options}
-        return self.async_show_form(
-            step_id="init",
-            data_schema=_schema(
-                current.get(CONF_TRACKERS, []),
-                int(current.get(CONF_MAX_ACCURACY, DEFAULT_MAX_ACCURACY)),
-                bool(current.get(CONF_SIDEBAR, DEFAULT_SIDEBAR)),
-            ),
-            errors=errors,
+        schema = _schema(
+            current.get(CONF_TRACKERS, []),
+            int(current.get(CONF_MAX_ACCURACY, DEFAULT_MAX_ACCURACY)),
+            bool(current.get(CONF_SIDEBAR, DEFAULT_SIDEBAR)),
+        ).extend(
+            _overlay_schema(
+                current.get(CONF_OVERLAY, OVERLAY_NONE),
+                current.get(CONF_OVERLAY_URL, ""),
+                current.get(CONF_OVERLAY_LAYERS, ""),
+            )
         )
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)

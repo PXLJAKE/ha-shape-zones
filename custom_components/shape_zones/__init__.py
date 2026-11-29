@@ -12,11 +12,15 @@ from homeassistant.loader import async_get_integration
 from . import panel, websocket_api
 from .const import (
     CONF_MAX_ACCURACY,
+    CONF_OVERLAY,
+    CONF_OVERLAY_LAYERS,
+    CONF_OVERLAY_URL,
     CONF_SIDEBAR,
     CONF_TRACKERS,
     DEFAULT_MAX_ACCURACY,
     DEFAULT_SIDEBAR,
     DOMAIN,
+    OVERLAY_NONE,
 )
 from .store import ZoneStore
 from .tracker import ZoneTracker
@@ -32,6 +36,9 @@ class ShapeZonesSettings:
     trackers: list[str]
     max_accuracy: int
     show_in_sidebar: bool = DEFAULT_SIDEBAR
+    overlay: str = OVERLAY_NONE
+    overlay_url: str = ""
+    overlay_layers: str = ""
 
 
 @dataclass(slots=True)
@@ -53,6 +60,9 @@ def settings_from_entry(entry: ConfigEntry) -> ShapeZonesSettings:
         trackers=list(merged.get(CONF_TRACKERS, [])),
         max_accuracy=int(merged.get(CONF_MAX_ACCURACY, DEFAULT_MAX_ACCURACY)),
         show_in_sidebar=bool(merged.get(CONF_SIDEBAR, DEFAULT_SIDEBAR)),
+        overlay=str(merged.get(CONF_OVERLAY, OVERLAY_NONE)),
+        overlay_url=str(merged.get(CONF_OVERLAY_URL, "")),
+        overlay_layers=str(merged.get(CONF_OVERLAY_LAYERS, "")),
     )
 
 

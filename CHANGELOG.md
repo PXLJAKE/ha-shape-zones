@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-beta.3 – tolerance margin on the map, parcel boundaries (pre-release)
+
+### Added
+
+- The tolerance margin is now visible on the map: a lighter band in the zone colour with a thin line where leaving counts. It follows the slider and the corners while editing, and also shows on the dashboard card.
+- Optional extra map layer in the settings (Configure): parcel boundaries for Baden-Württemberg (LGL, open data, dl-de/by-2-0) or any own WMS layer. It can be switched on and off on the map.
+
 ## 0.1.0-beta.2 – fixes from the first test (pre-release)
 
 ### Fixed

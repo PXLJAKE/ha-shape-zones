@@ -7,9 +7,10 @@ from typing import Any
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
+from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
-from .const import DOMAIN, MAX_TOLERANCE
+from .const import DOMAIN, MAX_TOLERANCE, OVERLAY_CUSTOM, OVERLAY_NONE, OVERLAY_PRESETS
 from .geometry import ShapeError
 from .importer import ZoneFileError, parse, to_geojson
 from .store import ZoneStore
@@ -37,6 +38,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_delete)
     websocket_api.async_register_command(hass, ws_import_preview)
     websocket_api.async_register_command(hass, ws_export)
+    websocket_api.async_register_command(hass, ws_settings)
 
 
 def _store(hass: HomeAssistant) -> ZoneStore | None:
@@ -168,3 +170,38 @@ def ws_export(
         _not_loaded(connection, msg)
         return
     connection.send_result(msg["id"], to_geojson(store.zones))
+
+
+def overlay_config(overlay: str, url: str, layers: str) -> dict[str, Any] | None:
+    """Describe the extra map layer for the frontend, or None when there is none."""
+    if overlay == OVERLAY_NONE:
+        return None
+    if overlay == OVERLAY_CUSTOM:
+        if not url:
+            return None
+        return {"url": url, "layers": layers, "attribution": "", "min_zoom": 0}
+    if (preset := OVERLAY_PRESETS.get(overlay)) is None:
+        return None
+    year = dt_util.now().year
+    return {**preset, "attribution": str(preset["attribution"]).format(year=year)}
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/settings"})
+@callback
+def ws_settings(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Return what the map needs to know about the settings."""
+    entries = hass.config_entries.async_loaded_entries(DOMAIN)
+    if not entries:
+        _not_loaded(connection, msg)
+        return
+    settings = entries[0].runtime_data.settings
+    connection.send_result(
+        msg["id"],
+        {
+            "overlay": overlay_config(
+                settings.overlay, settings.overlay_url, settings.overlay_layers
+            )
+        },
+    )
