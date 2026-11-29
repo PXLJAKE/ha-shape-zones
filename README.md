@@ -30,6 +30,10 @@ Zonen in Home Assistant sind Kreise. Ein langes Grundstück, ein Hof, der Garten
 
 <img src="docs/phone-dark-de.png" width="260" alt="Auf dem Handy im dunklen Modus"> <img src="docs/card-de.png" width="320" alt="Dashboard-Karte">
 
+![Echte Flurstücksgrenzen in Hamburg](docs/parcels-hamburg-satellit.jpg)
+
+<sub>Echtes Bild aus Home Assistant: Hamburg-Eppendorf mit amtlichen Flurstücksgrenzen (Freie und Hansestadt Hamburg, LGV, dl-de/by-2-0).</sub>
+
 ## Sparsam und sicher (auch auf dem Raspberry Pi)
 
 - **Keine Abfragen im Hintergrund.** Gerechnet wird nur, wenn Home Assistant eine neue Position einer ausgewählten Person meldet oder du eine Zone änderst.
@@ -100,6 +104,10 @@ Home Assistant zones are circles. A long plot of land, a farm, a garden behind t
 - **Round wake-up zone (optional):** phones can only watch circles. Shape Zones can create a normal round zone around each new zone, so the phone app reports its position when you come near.
 
 ![Overview](docs/overview-en.png)
+
+![Real parcel boundaries in Hamburg](docs/parcels-hamburg-satellit.jpg)
+
+<sub>Real screenshot from Home Assistant: Hamburg-Eppendorf with official parcel boundaries (Freie und Hansestadt Hamburg, LGV, dl-de/by-2-0).</sub>
 
 ### Light and private
 
