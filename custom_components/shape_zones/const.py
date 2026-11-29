@@ -18,6 +18,12 @@ MAX_MAX_ACCURACY: Final = 1000
 
 TRACKER_DOMAINS: Final = ("person", "device_tracker")
 
+# Show the editor in the sidebar. When off, it is still reachable from the
+# integration's devices ("Open" link) and later from the dashboard card.
+CONF_SIDEBAR: Final = "show_in_sidebar"
+DEFAULT_SIDEBAR: Final = True
+PANEL_URL: Final = "shape-zones"
+
 # Leaving a zone only counts once somebody is this far (metres) outside its
 # edge. This stops "in, out, in" flickering when standing at the fence.
 DEFAULT_TOLERANCE: Final = 10

@@ -16,8 +16,10 @@ import voluptuous as vol
 
 from .const import (
     CONF_MAX_ACCURACY,
+    CONF_SIDEBAR,
     CONF_TRACKERS,
     DEFAULT_MAX_ACCURACY,
+    DEFAULT_SIDEBAR,
     DOMAIN,
     MAX_MAX_ACCURACY,
     MIN_MAX_ACCURACY,
@@ -25,7 +27,7 @@ from .const import (
 )
 
 
-def _schema(trackers: list[str], max_accuracy: int) -> vol.Schema:
+def _schema(trackers: list[str], max_accuracy: int, sidebar: bool) -> vol.Schema:
     """Build the form used by both the setup assistant and the options."""
     return vol.Schema(
         {
@@ -41,6 +43,7 @@ def _schema(trackers: list[str], max_accuracy: int) -> vol.Schema:
                     mode=selector.NumberSelectorMode.BOX,
                 )
             ),
+            vol.Required(CONF_SIDEBAR, default=sidebar): selector.BooleanSelector(),
         }
     )
 
@@ -50,6 +53,7 @@ def _clean(user_input: dict[str, Any]) -> dict[str, Any]:
     return {
         CONF_TRACKERS: list(dict.fromkeys(user_input[CONF_TRACKERS])),
         CONF_MAX_ACCURACY: int(user_input[CONF_MAX_ACCURACY]),
+        CONF_SIDEBAR: bool(user_input.get(CONF_SIDEBAR, DEFAULT_SIDEBAR)),
     }
 
 
@@ -75,7 +79,9 @@ class ShapeZonesConfigFlow(ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="user",
-            data_schema=_schema(_default_trackers(self.hass), DEFAULT_MAX_ACCURACY),
+            data_schema=_schema(
+                _default_trackers(self.hass), DEFAULT_MAX_ACCURACY, DEFAULT_SIDEBAR
+            ),
             errors=errors,
         )
 
@@ -105,6 +111,7 @@ class ShapeZonesOptionsFlow(OptionsFlow):
             data_schema=_schema(
                 current.get(CONF_TRACKERS, []),
                 int(current.get(CONF_MAX_ACCURACY, DEFAULT_MAX_ACCURACY)),
+                bool(current.get(CONF_SIDEBAR, DEFAULT_SIDEBAR)),
             ),
             errors=errors,
         )
