@@ -34,6 +34,7 @@ async def test_user_flow_creates_entry(hass: HomeAssistant) -> None:
         CONF_TRACKERS: ["person.jake"],
         CONF_MAX_ACCURACY: 80,
         CONF_SIDEBAR: True,
+        "wake_zone": False,
     }
 
 

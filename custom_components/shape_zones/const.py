@@ -24,6 +24,11 @@ CONF_SIDEBAR: Final = "show_in_sidebar"
 DEFAULT_SIDEBAR: Final = True
 PANEL_URL: Final = "shape-zones"
 
+# Create a round Home Assistant zone around every new shape zone, so phones
+# (which can only watch circles) report their position when they get close.
+CONF_WAKE_ZONE: Final = "wake_zone"
+DEFAULT_WAKE_ZONE: Final = False
+
 # Leaving a zone only counts once somebody is this far (metres) outside its
 # edge. This stops "in, out, in" flickering when standing at the fence.
 DEFAULT_TOLERANCE: Final = 10
