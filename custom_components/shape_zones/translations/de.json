@@ -92,7 +92,10 @@
       "options": {
         "none": "Keine",
         "custom": "Eigene WMS-Ebene",
-        "de": "Deutschland"
+        "de": "Deutschland",
+        "at": "Österreich",
+        "be": "Belgien",
+        "nl": "Niederlande"
       }
     }
   }

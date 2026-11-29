@@ -200,6 +200,7 @@ def overlay_config(overlay: str, url: str, layers: str) -> dict[str, Any] | None
         "attribution": layer.attribution.format(year=dt_util.now().year),
         "min_zoom": layer.min_zoom,
         "version": layer.version,
+        "styles": layer.styles,
     }
 
 

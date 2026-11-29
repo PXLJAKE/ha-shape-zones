@@ -191,6 +191,7 @@ function createMarginLayer(L, getShapes) {
 function createOverlayLayer(L, overlay) {
   return L.tileLayer.wms(overlay.url, {
     layers: overlay.layers,
+    styles: overlay.styles || "",
     format: "image/png",
     transparent: true,
     version: overlay.version || "1.3.0",

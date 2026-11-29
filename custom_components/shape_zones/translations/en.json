@@ -92,7 +92,10 @@
       "options": {
         "none": "None",
         "custom": "Own WMS layer",
-        "de": "Germany"
+        "de": "Germany",
+        "at": "Austria",
+        "be": "Belgium",
+        "nl": "Netherlands"
       }
     }
   }
