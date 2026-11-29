@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.0-beta.4 – parcel maps for more regions, round wake-up zones (pre-release)
+
+### Added
+
+- Parcel boundaries for many more regions, chosen in two steps (first the country, then the region where needed). All are free open-data services, checked against their own capabilities:
+  - Germany: Baden-Württemberg, Bayern, Berlin, Brandenburg, Bremen, Hamburg, Niedersachsen, Nordrhein-Westfalen, Rheinland-Pfalz, Saarland, Sachsen, Sachsen-Anhalt.
+  - Austria, Belgium (whole country, Flanders, Wallonia), Netherlands.
+  - Any other WMS via "Own WMS layer".
+- Option "Create a round wake-up zone for new zones": phones can only watch circles, so Shape Zones can create a normal Home Assistant zone around each newly drawn zone. Nothing is created when an existing zone (e.g. Home) already covers it. The circle moves with the zone and is removed with it.
+
 ## 0.1.0-beta.3 – tolerance margin on the map, parcel boundaries (pre-release)
 
 ### Added

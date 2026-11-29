@@ -30,7 +30,9 @@ DL_BY = '<a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>'
 # country code -> region key -> layer. A country with one entry is chosen
 # directly, without asking for a region.
 OVERLAYS: dict[str, dict[str, Overlay]] = {
-    # Germany: one service per state (cadastre is a state matter).
+    # Germany: one service per state (cadastre is a state matter). Not yet
+    # included because no free service could be confirmed (29.11.2026):
+    # Hessen, Thüringen, Mecklenburg-Vorpommern, Schleswig-Holstein.
     # min_zoom follows each service's own scale limit, so no empty tiles are
     # requested when zoomed out.
     "de": {
@@ -77,6 +79,75 @@ OVERLAYS: dict[str, dict[str, Overlay]] = {
             layers="CP.CadastralParcel",
             styles="CP.CadastralParcel.OutlinesOnly",
             attribution=f"&copy; GeoBasis-DE / LVermGeo ST, {DL_BY}",
+            min_zoom=15,
+        ),
+        # Geobasis NRW "WMS NW ALKIS GRAU", parcel layer. dl-de/zero-2-0, up to 1:5,501.
+        "nw": Overlay(
+            name="Nordrhein-Westfalen",
+            url="https://www.wms.nrw.de/geobasis/wms_nw_alkis_grau",
+            layers="adv_alkis_flurstuecke",
+            attribution="Geobasis NRW, dl-de/zero-2-0",
+            min_zoom=17,
+        ),
+        # LDBV "WMS BY ALKIS-Parzellarkarte", black outlines only. CC BY 4.0, up to 1:5,000.
+        "by": Overlay(
+            name="Bayern",
+            url="https://geoservices.bayern.de/od/wms/alkis/v1/parzellarkarte",
+            layers="by_alkis_parzellarkarte_umr_schwarz",
+            attribution=(
+                'Bayerische Vermessungsverwaltung - www.geodaten.bayern.de, <a href="https://'
+                'creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>'
+            ),
+            min_zoom=17,
+        ),
+        # LGLN "WMS NI ALKIS" (full map, yellow style). CC BY 4.0, up to 1:5,000.
+        "ni": Overlay(
+            name="Niedersachsen",
+            url="https://opendata.lgln.niedersachsen.de/doorman/noauth/alkis_wms",
+            layers="ALKIS",
+            styles="Gelb",
+            attribution=(
+                'LGLN ({year}) <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'
+            ),
+            min_zoom=17,
+        ),
+        # LVermGeo "Liegenschaften RP", parcel layer. dl-de/by-2-0, up to 1:7,500.
+        "rp": Overlay(
+            name="Rheinland-Pfalz",
+            url="https://geo5.service24.rlp.de/wms/liegenschaften_rp.fcgi",
+            layers="Flurstueck",
+            attribution=f"&copy; GeoBasis-DE / LVermGeoRP{{year}}, {DL_BY}",
+            min_zoom=17,
+        ),
+        # LVGL "INSPIRE-WMS SL Flurstücke", boundaries only. dl-de/by-2-0, up to 1:9,500.
+        "sl": Overlay(
+            name="Saarland",
+            url="https://geoportal.saarland.de/gdi-sl/inspirewms_Flurstuecke_Grundstuecke_ALKIS",
+            layers="CP.CadastralParcel",
+            styles="CP.CadastralParcel.BoundariesOnly",
+            attribution=f"&copy; GeoBasis DE/LVGL-SL ({{year}}), {DL_BY}",
+            min_zoom=16,
+        ),
+        # GeoInformation Bremen "WMS ALKIS - Flurstücke Land Bremen". CC BY 4.0.
+        "hb": Overlay(
+            name="Bremen",
+            url="https://geodienste.bremen.de/wms_flurstuecke",
+            layers="flurstuecke",
+            attribution=(
+                'Landesamt GeoInformation Bremen, <a href="https://creativecommons.org/'
+                'licenses/by/4.0/">CC BY 4.0</a>'
+            ),
+            min_zoom=15,
+        ),
+        # LGV "WMS INSPIRE HH Flurstücke". dl-de/by-2-0.
+        "hh": Overlay(
+            name="Hamburg",
+            url="https://geodienste.hamburg.de/HH_WMS_INSPIRE_Flurstuecke",
+            layers="CP.CadastralParcel",
+            attribution=(
+                "Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung, "
+                f"{DL_BY}"
+            ),
             min_zoom=15,
         ),
     },
@@ -131,6 +202,9 @@ OVERLAYS: dict[str, dict[str, Overlay]] = {
         ),
     },
 }
+
+# Checked but not included: Switzerland (geodienste.ch allows only about 10
+# requests per minute) and Spain (Catastro forbids tiled requests).
 
 # Older settings stored the layer under another key.
 LEGACY_KEYS = {"bw_alkis": "de/bw"}
