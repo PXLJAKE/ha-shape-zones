@@ -1,0 +1,53 @@
+name: Release
+
+# Creates a GitHub release when the version in manifest.json changes on main.
+# No version change, no release.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - custom_components/shape_zones/manifest.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Create release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build ZIP and create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          version="$(jq -r .version custom_components/shape_zones/manifest.json)"
+          if [ -z "$version" ] || [ "$version" = "null" ]; then
+            echo "::error::No version in manifest.json"
+            exit 1
+          fi
+          tag="v${version}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists, nothing to do."
+            exit 0
+          fi
+          (cd custom_components/shape_zones && zip -r -q "$GITHUB_WORKSPACE/shape_zones.zip" . -x '*__pycache__*')
+          args=("$tag" shape_zones.zip --target "$GITHUB_SHA" --title "$tag" --generate-notes)
+          if [[ "$version" == *-* ]]; then
+            args+=(--prerelease)
+          fi
+          gh release create "${args[@]}"
+          echo "Created release $tag"

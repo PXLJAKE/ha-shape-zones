@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 – first preview (pre-release)
+## 0.1.0-beta.1 – first preview (pre-release)
 
 First version for testing. Not yet in the HACS default list; add the repository as a custom repository in HACS.
 
