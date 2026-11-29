@@ -193,7 +193,7 @@ function createOverlayLayer(L, overlay) {
     layers: overlay.layers,
     format: "image/png",
     transparent: true,
-    version: "1.3.0",
+    version: overlay.version || "1.3.0",
     attribution: overlay.attribution || "",
     minZoom: overlay.min_zoom || 0,
     maxZoom: 20,

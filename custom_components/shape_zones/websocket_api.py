@@ -10,9 +10,10 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 import voluptuous as vol
 
-from .const import DOMAIN, MAX_TOLERANCE, OVERLAY_CUSTOM, OVERLAY_NONE, OVERLAY_PRESETS
+from .const import DOMAIN, MAX_TOLERANCE, OVERLAY_CUSTOM, OVERLAY_NONE
 from .geometry import ShapeError
 from .importer import ZoneFileError, parse, to_geojson
+from .overlays import get_overlay
 from .store import ZoneStore
 
 POINT = vol.All(vol.ExactSequence([vol.Coerce(float), vol.Coerce(float)]), list)
@@ -179,11 +180,16 @@ def overlay_config(overlay: str, url: str, layers: str) -> dict[str, Any] | None
     if overlay == OVERLAY_CUSTOM:
         if not url:
             return None
-        return {"url": url, "layers": layers, "attribution": "", "min_zoom": 0}
-    if (preset := OVERLAY_PRESETS.get(overlay)) is None:
+        return {"url": url, "layers": layers, "attribution": "", "min_zoom": 0, "version": "1.3.0"}
+    if (layer := get_overlay(overlay)) is None:
         return None
-    year = dt_util.now().year
-    return {**preset, "attribution": str(preset["attribution"]).format(year=year)}
+    return {
+        "url": layer.url,
+        "layers": layer.layers,
+        "attribution": layer.attribution.format(year=dt_util.now().year),
+        "min_zoom": layer.min_zoom,
+        "version": layer.version,
+    }
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/settings"})
