@@ -9,13 +9,17 @@ To trace your property exactly, Shape Zones can show the official parcel boundar
 
 The boundaries show at once, no restart needed. In the editor and on the card the button **Overlay** switches the layer on and off. The boundaries only appear when you zoom in far enough. How far depends on the service, see the table.
 
-![On the left the “Parcel boundaries” choice, top right the “Overlay” button](../assets/overview-en.png)
+![Real parcel boundaries in Hamburg on the street map](../assets/parcels-hamburg-karte.jpg)
 
-*Example image: the lines come from a demo service, not from the surveying office.*
+![The same place on the satellite image](../assets/parcels-hamburg-satellit.jpg)
+
+![On a phone](../assets/parcels-hamburg-handy.png){ width="300" }
+
+*Real screenshots from Home Assistant: Hamburg-Eppendorf with the official parcel boundaries (Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung, dl-de/by-2-0).*
 
 ## Available regions
 
-All services were checked against their own capabilities description. The boundaries were seen on a real map for Baden-Württemberg so far.
+All services were checked against their own capabilities description. The boundaries were seen on a real map for Baden-Württemberg and Hamburg so far.
 
 | Country | Region | Provider | Licence | Visible from zoom |
 |---|---|---|---|---|
