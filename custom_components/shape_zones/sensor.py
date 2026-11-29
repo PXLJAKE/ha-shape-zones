@@ -10,7 +10,7 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import ShapeZonesConfigEntry
-from .const import DOMAIN, STATE_OUTSIDE
+from .const import DOMAIN, PANEL_URL, STATE_OUTSIDE
 from .entity import ZoneEntity, async_setup_zone_entities
 from .store import Zone
 
@@ -66,6 +66,7 @@ class TrackerZoneSensor(SensorEntity):
             name="Shape Zones",
             manufacturer="Shape Zones",
             entry_type=DeviceEntryType.SERVICE,
+            configuration_url=f"homeassistant://{PANEL_URL}",
         )
 
     async def async_added_to_hass(self) -> None:

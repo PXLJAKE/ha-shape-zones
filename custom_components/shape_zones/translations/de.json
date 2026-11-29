@@ -6,11 +6,13 @@
         "description": "Mit Shape Zones zeichnest du Zonen in beliebiger Form, zum Beispiel ein langes Grundstück oder ein Firmengelände. Wähle, wer beobachtet werden soll. Die Zonen zeichnest du danach auf der Karte in der Seitenleiste.",
         "data": {
           "trackers": "Personen und Geräte",
-          "max_accuracy": "Positionen ignorieren, die ungenauer sind als"
+          "max_accuracy": "Positionen ignorieren, die ungenauer sind als",
+          "show_in_sidebar": "Editor in der Seitenleiste anzeigen"
         },
         "data_description": {
           "trackers": "Shape Zones prüft nur diese. Wähle wenn möglich Personen: Home Assistant nimmt dann automatisch das beste Gerät dieser Person.",
-          "max_accuracy": "Handys melden eine Position plus Ungenauigkeit, z. B. „plus/minus 40 m“. Schlechtere Meldungen werden ignoriert, damit ein einzelner Ausreißer niemanden aus einer Zone wirft. 100 m passen für die meisten Handys."
+          "max_accuracy": "Handys melden eine Position plus Ungenauigkeit, z. B. „plus/minus 40 m“. Schlechtere Meldungen werden ignoriert, damit ein einzelner Ausreißer niemanden aus einer Zone wirft. 100 m passen für die meisten Handys.",
+          "show_in_sidebar": "Aus: Der Editor bleibt über den Link „Öffnen“ bei den Shape-Zones-Geräten erreichbar."
         }
       }
     },
@@ -27,11 +29,13 @@
         "title": "Shape Zones Einstellungen",
         "data": {
           "trackers": "Personen und Geräte",
-          "max_accuracy": "Positionen ignorieren, die ungenauer sind als"
+          "max_accuracy": "Positionen ignorieren, die ungenauer sind als",
+          "show_in_sidebar": "Editor in der Seitenleiste anzeigen"
         },
         "data_description": {
           "trackers": "Shape Zones prüft nur diese. Wähle wenn möglich Personen: Home Assistant nimmt dann automatisch das beste Gerät dieser Person.",
-          "max_accuracy": "Handys melden eine Position plus Ungenauigkeit, z. B. „plus/minus 40 m“. Schlechtere Meldungen werden ignoriert, damit ein einzelner Ausreißer niemanden aus einer Zone wirft. 100 m passen für die meisten Handys."
+          "max_accuracy": "Handys melden eine Position plus Ungenauigkeit, z. B. „plus/minus 40 m“. Schlechtere Meldungen werden ignoriert, damit ein einzelner Ausreißer niemanden aus einer Zone wirft. 100 m passen für die meisten Handys.",
+          "show_in_sidebar": "Aus: Der Editor bleibt über den Link „Öffnen“ bei den Shape-Zones-Geräten erreichbar."
         }
       }
     },

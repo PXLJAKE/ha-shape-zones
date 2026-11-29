@@ -7,9 +7,17 @@ from dataclasses import dataclass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.loader import async_get_integration
 
-from . import websocket_api
-from .const import CONF_MAX_ACCURACY, CONF_TRACKERS, DEFAULT_MAX_ACCURACY, DOMAIN
+from . import panel, websocket_api
+from .const import (
+    CONF_MAX_ACCURACY,
+    CONF_SIDEBAR,
+    CONF_TRACKERS,
+    DEFAULT_MAX_ACCURACY,
+    DEFAULT_SIDEBAR,
+    DOMAIN,
+)
 from .store import ZoneStore
 from .tracker import ZoneTracker
 
@@ -23,6 +31,7 @@ class ShapeZonesSettings:
 
     trackers: list[str]
     max_accuracy: int
+    show_in_sidebar: bool = DEFAULT_SIDEBAR
 
 
 @dataclass(slots=True)
@@ -43,6 +52,7 @@ def settings_from_entry(entry: ConfigEntry) -> ShapeZonesSettings:
     return ShapeZonesSettings(
         trackers=list(merged.get(CONF_TRACKERS, [])),
         max_accuracy=int(merged.get(CONF_MAX_ACCURACY, DEFAULT_MAX_ACCURACY)),
+        show_in_sidebar=bool(merged.get(CONF_SIDEBAR, DEFAULT_SIDEBAR)),
     )
 
 
@@ -59,6 +69,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ShapeZonesConfigEntry) -
     if not hass.data.get(_WS_REGISTERED):
         websocket_api.async_register(hass)
         hass.data[_WS_REGISTERED] = True
+
+    integration = await async_get_integration(hass, DOMAIN)
+    await panel.async_register_panel(hass, str(integration.version), settings.show_in_sidebar)
+    entry.async_on_unload(lambda: panel.async_remove_panel(hass))
 
     tracker.async_start()
     entry.async_on_unload(tracker.async_stop)

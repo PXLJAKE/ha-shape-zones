@@ -11,7 +11,7 @@ from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import ShapeZonesConfigEntry
-from .const import DOMAIN
+from .const import DOMAIN, PANEL_URL
 from .store import Zone
 
 
@@ -23,6 +23,8 @@ def zone_device(zone: Zone) -> DeviceInfo:
         manufacturer="Shape Zones",
         model="Zone",
         entry_type=DeviceEntryType.SERVICE,
+        # Shows an "Open" link on the device page that opens the editor here.
+        configuration_url=f"homeassistant://{PANEL_URL}?zone={zone.id}",
     )
 
 
