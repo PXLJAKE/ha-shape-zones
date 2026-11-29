@@ -11,6 +11,7 @@ import voluptuous as vol
 
 from .const import DOMAIN, MAX_TOLERANCE
 from .geometry import ShapeError
+from .importer import ZoneFileError, parse, to_geojson
 from .store import ZoneStore
 
 POINT = vol.All(vol.ExactSequence([vol.Coerce(float), vol.Coerce(float)]), list)
@@ -34,6 +35,8 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_create)
     websocket_api.async_register_command(hass, ws_update)
     websocket_api.async_register_command(hass, ws_delete)
+    websocket_api.async_register_command(hass, ws_import_preview)
+    websocket_api.async_register_command(hass, ws_export)
 
 
 def _store(hass: HomeAssistant) -> ZoneStore | None:
@@ -131,3 +134,37 @@ def ws_delete(
         connection.send_error(msg["id"], "not_found", "Diese Zone gibt es nicht.")
         return
     connection.send_result(msg["id"])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/zones/import_preview",
+        vol.Required("content"): str,
+        vol.Optional("filename", default=""): str,
+    }
+)
+@websocket_api.async_response
+async def ws_import_preview(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Read a GeoJSON/KML file and return the zones it contains (nothing is saved)."""
+    try:
+        # Parsing a large file is CPU work: keep it off the event loop.
+        result = await hass.async_add_executor_job(parse, msg["content"], msg["filename"])
+    except ZoneFileError as err:
+        connection.send_error(msg["id"], "invalid_file", str(err))
+        return
+    connection.send_result(msg["id"], {"zones": result.zones, "skipped": result.skipped})
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/zones/export"})
+@callback
+def ws_export(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Return all zones as GeoJSON, e.g. as a backup."""
+    if (store := _store(hass)) is None:
+        _not_loaded(connection, msg)
+        return
+    connection.send_result(msg["id"], to_geojson(store.zones))
