@@ -13,7 +13,7 @@ Zonen in Home Assistant sind Kreise. Ein langes Grundstück, ein Hof, der Garten
 
 ![Der Zonen-Editor](docs/editor-de.png)
 
-<sub>Die Bilder sind mit Beispieldaten entstanden, mit eingeschalteter Zusatzebene für Flurstücksgrenzen. Die Linien und Nummern stammen von einem Beispieldienst und zeigen keine echten Grundstücke. In Home Assistant liegen darunter die Straßenkarte oder das Satellitenbild und die amtlichen Grenzen deiner Region.</sub>
+<sub>Echte Bilder aus Home Assistant mit zwei Beispielzonen in Hamburg-Eppendorf und den amtlichen Flurstücksgrenzen (Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung, dl-de/by-2-0).</sub>
 
 ## Was Shape Zones kann
 
@@ -26,13 +26,11 @@ Zonen in Home Assistant sind Kreise. Ein langes Grundstück, ein Hof, der Garten
 - **Amtliche Flurstücksgrenzen** als Kartenebene für zwölf Bundesländer, Österreich, Belgien und die Niederlande, oder ein eigener WMS-Dienst.
 - **Runde Weck-Zone (optional):** Handys können nur Kreise überwachen. Shape Zones legt auf Wunsch um jede neue Zone eine normale runde Zone an, damit die Handy-App in der Nähe ihre Position meldet.
 
-![Übersicht](docs/overview-de.png)
+![Übersicht auf der Straßenkarte](docs/overview-de.png)
 
-<img src="docs/phone-dark-de.png" width="260" alt="Auf dem Handy im dunklen Modus"> <img src="docs/card-de.png" width="320" alt="Dashboard-Karte">
+![Übersicht auf dem Satellitenbild](docs/satellite-de.png)
 
-![Echte Flurstücksgrenzen in Hamburg](docs/parcels-hamburg-satellit.jpg)
-
-<sub>Echtes Bild aus Home Assistant: Hamburg-Eppendorf mit amtlichen Flurstücksgrenzen (Freie und Hansestadt Hamburg, LGV, dl-de/by-2-0).</sub>
+<img src="docs/phone-de.png" width="260" alt="Auf dem Handy"> <img src="docs/card-de.png" width="320" alt="Dashboard-Karte">
 
 ## Sparsam und sicher (auch auf dem Raspberry Pi)
 
@@ -90,7 +88,7 @@ Home Assistant zones are circles. A long plot of land, a farm, a garden behind t
 
 ![The zone editor](docs/editor-en.png)
 
-<sub>The screenshots were made with demo data and the parcel overlay switched on. The lines and numbers come from a demo service and do not show real parcels. In Home Assistant you see the street map or satellite image and the official boundaries of your region underneath.</sub>
+<sub>Real screenshots from Home Assistant with two example zones in Hamburg-Eppendorf and the official parcel boundaries (Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung, dl-de/by-2-0).</sub>
 
 ### Features
 
@@ -103,11 +101,9 @@ Home Assistant zones are circles. A long plot of land, a farm, a garden behind t
 - **Official parcel boundaries** as a map layer for twelve German states, Austria, Belgium and the Netherlands, or your own WMS service.
 - **Round wake-up zone (optional):** phones can only watch circles. Shape Zones can create a normal round zone around each new zone, so the phone app reports its position when you come near.
 
-![Overview](docs/overview-en.png)
+![Overview on the street map](docs/overview-en.png)
 
-![Real parcel boundaries in Hamburg](docs/parcels-hamburg-satellit.jpg)
-
-<sub>Real screenshot from Home Assistant: Hamburg-Eppendorf with official parcel boundaries (Freie und Hansestadt Hamburg, LGV, dl-de/by-2-0).</sub>
+![Overview on the satellite image](docs/satellite-en.png)
 
 ### Light and private
 
