@@ -41,6 +41,10 @@ Mit der Option **Runde Weck-Zonen für neue Zonen anlegen** (siehe [Einstellunge
 
 **Ein Beispiel:** Ein Grundstück ist 300 m lang und 50 m breit. Ein einzelner Kreis bräuchte etwa 200 m Radius, und das Handy würde weit vor dem Grundstück geweckt. Drei Kreise mit je etwa 100 m Radius liegen viel enger an. Beim Wegfahren bist du früher aus allen Kreisen draußen, und das „weg“ kommt schneller.
 
+![Zwei Beispielzonen mit ihren Weck-Kreisen](../assets/wake-circles-de.png)
+
+*Echtes Bild aus Home Assistant: Das lange „Grundstück“ (blau, 280 × 40 m) bekommt drei Weck-Kreise mit je 100 m Radius, der kompakte „Garten“ (grün) einen. Die Kreise erscheinen im Editor als gestrichelte Ringe. Beispielzonen in Hamburg-Eppendorf, Flurstücksgrenzen: Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung, dl-de/by-2-0.*
+
 Zonen, die es schon vor dem Einschalten gab, bekommen keine Kreise. Lösche sie und zeichne sie neu, oder lege selbst Kreise unter **Einstellungen → Bereiche, Labels & Zonen → Zonen** an.
 
 ## Beim Ankommen nachfragen

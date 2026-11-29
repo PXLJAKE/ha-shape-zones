@@ -6,6 +6,14 @@
 
 - No more error in the browser log ("drawImage … width or height of 0") when the Shape Zones page is open in the background while another page is shown.
 
+### Changed
+
+- The dashed wake-up rings in the editor are a little thicker and lightly filled, so they are easier to see on the map and on satellite images.
+
+### Documentation
+
+- Real screenshot of the wake-up circles (three for a long zone, one for a compact zone) on the "How Shape Zones knows where you are" page and in the README.
+
 ## 0.3.0-beta.1 – faster arrival
 
 ### Added

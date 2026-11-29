@@ -562,7 +562,8 @@ class ShapeZonesPanel extends HTMLElement {
       // Wake-up circles: dashed, not clickable, only to show where the phone wakes up.
       for (const [lat, lon, radius] of zone.wake_circles || []) {
         L.circle([lat, lon], {
-          radius, color: zone.color, weight: 1.5, dashArray: "6 6", fill: false, interactive: false,
+          radius, color: zone.color, weight: 2, opacity: 0.9, dashArray: "8 6",
+          fillColor: zone.color, fillOpacity: 0.06, interactive: false,
         }).addTo(this._zoneLayer);
       }
       if (this._draft && this._draft.id === zone.id) continue;

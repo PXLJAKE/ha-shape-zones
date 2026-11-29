@@ -41,6 +41,10 @@ With the option **Create round wake-up zones for new zones** (see [Settings](con
 
 **An example:** a plot is 300 m long and 50 m wide. A single circle would need a radius of about 200 m, and the phone would wake up far away from the plot. Three circles of about 100 m hug the shape much more closely. When you drive away, you are out of all circles sooner, and "away" comes faster.
 
+![Two example zones with their wake-up circles](../assets/wake-circles-en.png)
+
+*Real image from Home Assistant: the long "Grundstück" (blue, 280 × 40 m) gets three wake-up circles of 100 m radius each, the compact "Garten" (green) gets one. The editor shows the circles as dashed rings. Example zones in Hamburg-Eppendorf, parcel boundaries: Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung, dl-de/by-2-0.*
+
 Zones that existed before switching the option on get no circles. Delete and redraw them, or create circles yourself under **Settings → Areas, labels & zones → Zones**.
 
 ## Asking for the position on arrival
