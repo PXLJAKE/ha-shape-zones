@@ -34,6 +34,9 @@ DEFAULT_WAKE_ZONE: Final = False
 DEFAULT_TOLERANCE: Final = 10
 MAX_TOLERANCE: Final = 100
 
+# Action that asks the phones of people/devices for a fresh position.
+SERVICE_REQUEST_POSITION: Final = "request_position"
+
 EVENT_ENTER: Final = f"{DOMAIN}_enter"
 EVENT_LEAVE: Final = f"{DOMAIN}_leave"
 SIGNAL_ZONES_CHANGED: Final = f"{DOMAIN}_zones_changed"

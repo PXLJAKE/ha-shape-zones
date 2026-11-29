@@ -2,6 +2,12 @@
 
 Maßgeblich ist [CHANGELOG.md](https://github.com/PXLJAKE/ha-shape-zones/blob/main/CHANGELOG.md) im Repository (auf Englisch). Die Versionen stehen auf der [Release-Seite](https://github.com/PXLJAKE/ha-shape-zones/releases).
 
+## 0.3.0
+
+- Shape Zones fragt 30, 60 und 120 Sekunden, nachdem du in die Nähe einer Zone kommst, nach deiner Position. So wird das Ankommen schnell erkannt. Schalter pro Zone, standardmäßig an.
+- Neue Aktion „Position jetzt abfragen“ für Automationen.
+- Lange Zonen bekommen bis zu drei Weck-Kreise, der Editor zeigt sie als gestrichelte Ringe.
+
 ## 0.2.1
 
 - Echte Screenshots aus Home Assistant im README und auf dieser Website. Flurstücksgrenzen Hamburg auf einer echten Karte geprüft. An der Integration selbst ändert sich nichts.

@@ -17,7 +17,7 @@ Home Assistant zones are circles. A long plot of land, a farm, a garden behind t
 - **Import** from GeoJSON and KML (Google My Maps, Google Earth) and **export** as GeoJSON.
 - **A dashboard card** that shows the zones and who is where.
 - **Official parcel boundaries** as an optional map layer for many regions in Germany, Austria, Belgium and the Netherlands, or any WMS service you enter yourself.
-- **An optional round wake-up zone**, so the phone app reports positions when you come near (see [Phones and the wake-up zone](wake-zone.md)).
+- **Optional round wake-up circles** (up to three per zone), so the phone app reports positions when you come near, and **asking for the position on arrival**, so you are recognised as inside quickly (see [How Shape Zones knows where you are](wake-zone.md)).
 
 German and English, chosen automatically from your Home Assistant language.
 

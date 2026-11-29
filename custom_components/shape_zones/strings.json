@@ -8,13 +8,13 @@
           "trackers": "People and devices",
           "max_accuracy": "Ignore positions less accurate than",
           "show_in_sidebar": "Show the editor in the sidebar",
-          "wake_zone": "Create a round wake-up zone for new zones"
+          "wake_zone": "Create round wake-up zones for new zones"
         },
         "data_description": {
           "trackers": "Shape Zones only checks these. Pick people where you can: Home Assistant then automatically uses the best device of that person.",
           "max_accuracy": "Phones report a position plus an inaccuracy, e.g. \"plus or minus 40 m\". Worse reports are ignored so a single bad fix cannot throw somebody out of a zone. 100 m works for most phones.",
           "show_in_sidebar": "Off: the editor is still reachable via the “Open” link on the Shape Zones devices.",
-          "wake_zone": "Phones can only watch circles. When on, Shape Zones creates a normal round Home Assistant zone around each newly drawn zone, so the phone app reports in as soon as you get close. Nothing is created when the zone already lies entirely inside an existing zone (e.g. “Home”). Deleting the zone also removes the circle."
+          "wake_zone": "Phones can only watch circles. When on, Shape Zones creates normal round Home Assistant zones around each newly drawn zone (up to three along a long zone), so the phone app reports in as soon as you get close. No circle is created where an existing zone (e.g. “Home”) already covers it. Deleting the zone also removes its circles."
         }
       }
     },
@@ -33,13 +33,13 @@
           "trackers": "People and devices",
           "max_accuracy": "Ignore positions less accurate than",
           "show_in_sidebar": "Show the editor in the sidebar",
-          "wake_zone": "Create a round wake-up zone for new zones"
+          "wake_zone": "Create round wake-up zones for new zones"
         },
         "data_description": {
           "trackers": "Shape Zones only checks these. Pick people where you can: Home Assistant then automatically uses the best device of that person.",
           "max_accuracy": "Phones report a position plus an inaccuracy, e.g. \"plus or minus 40 m\". Worse reports are ignored so a single bad fix cannot throw somebody out of a zone. 100 m works for most phones.",
           "show_in_sidebar": "Off: the editor is still reachable via the “Open” link on the Shape Zones devices.",
-          "wake_zone": "Phones can only watch circles. When on, Shape Zones creates a normal round Home Assistant zone around each newly drawn zone, so the phone app reports in as soon as you get close. Nothing is created when the zone already lies entirely inside an existing zone (e.g. “Home”). Deleting the zone also removes the circle."
+          "wake_zone": "Phones can only watch circles. When on, Shape Zones creates normal round Home Assistant zones around each newly drawn zone (up to three along a long zone), so the phone app reports in as soon as you get close. No circle is created where an existing zone (e.g. “Home”) already covers it. Deleting the zone also removes its circles."
         }
       }
     },
@@ -63,6 +63,23 @@
           "outside": "Not in a zone"
         }
       }
+    }
+  },
+  "services": {
+    "request_position": {
+      "name": "Ask for the position now",
+      "description": "Asks the Home Assistant app on the phones of these people or devices to send a fresh position at once. Useful before an automation checks a zone, e.g. when somebody rings the bell. Works with iPhone and Android, needs the Home Assistant app.",
+      "fields": {
+        "entity_id": {
+          "name": "People or devices",
+          "description": "People or phones (Home Assistant app) that should report their position."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_app": {
+      "message": "No Home Assistant app found for {entities}. Asking for the position only works with phones that use the Home Assistant app."
     }
   }
 }

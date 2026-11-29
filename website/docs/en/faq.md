@@ -2,7 +2,7 @@
 
 ## Do I still need normal Home Assistant zones?
 
-For Shape Zones, no. Every zone you draw applies to all people and devices you chose in the [settings](configuration.md). Keep the zone **Home**, Home Assistant needs it. A round zone can help the phone report its position, see [Phones and the wake-up zone](wake-zone.md).
+For Shape Zones, no. Every zone you draw applies to all people and devices you chose in the [settings](configuration.md). Keep the zone **Home**, Home Assistant needs it. A round zone can help the phone report its position, see [How Shape Zones knows where you are](wake-zone.md).
 
 ## Should I choose the person or the device?
 

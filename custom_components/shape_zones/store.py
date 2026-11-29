@@ -34,8 +34,11 @@ class Zone:
     icon: str = "mdi:vector-polygon"
     color: str = "#03a9f4"
     tolerance: float = DEFAULT_TOLERANCE
-    # Id of the round Home Assistant zone created for this zone, if any.
-    wake_zone_id: str | None = None
+    # Ids of the round Home Assistant zones created for this zone (0 to 3).
+    wake_zone_ids: list[str] = field(default_factory=list)
+    # Ask the phone for its position a few times when somebody arrives
+    # near this zone but is not inside yet (see arrival.py).
+    request_position: bool = True
     shape: Shape = field(init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
@@ -63,6 +66,10 @@ class ZoneStore:
         """Load zones from disk. Broken entries are skipped, not fatal."""
         data = await self._store.async_load() or {}
         for raw in data.get("zones", []):
+            # Up to 0.2: a single circle was stored as "wake_zone_id".
+            if "wake_zone_id" in raw:
+                old = raw.pop("wake_zone_id")
+                raw.setdefault("wake_zone_ids", [old] if old else [])
             try:
                 zone = Zone(**raw)
             except (TypeError, ValueError):

@@ -13,6 +13,7 @@ from homeassistant.const import ATTR_GPS_ACCURACY, ATTR_LATITUDE, ATTR_LONGITUDE
 from homeassistant.core import CALLBACK_TYPE, Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.helpers.event import async_track_state_change_event
 
+from .arrival import ArrivalWatcher
 from .const import EVENT_ENTER, EVENT_LEAVE
 from .store import Zone, ZoneStore
 
@@ -58,10 +59,16 @@ class ZoneTracker:
     """Keeps zone membership up to date and fires enter/leave events."""
 
     def __init__(
-        self, hass: HomeAssistant, store: ZoneStore, trackers: list[str], max_accuracy: int
+        self,
+        hass: HomeAssistant,
+        store: ZoneStore,
+        trackers: list[str],
+        max_accuracy: int,
+        arrival: ArrivalWatcher | None = None,
     ) -> None:
         """Prepare the tracker; call ``async_start`` to begin."""
         self.hass = hass
+        self.arrival = arrival
         self.store = store
         self.max_accuracy = max_accuracy
         self.states: dict[str, TrackerState] = {t: TrackerState(t) for t in trackers}
@@ -83,6 +90,8 @@ class ZoneTracker:
         """Stop listening."""
         while self._unsubs:
             self._unsubs.pop()()
+        if self.arrival:
+            self.arrival.async_stop()
 
     @callback
     def async_add_listener(self, listener: Callable[[], None]) -> CALLBACK_TYPE:
@@ -108,7 +117,7 @@ class ZoneTracker:
 
     @callback
     def _state_changed(self, event: Event[EventStateChangedData]) -> None:
-        self._evaluate(event.data["entity_id"], fire_events=True)
+        self._evaluate(event.data["entity_id"], fire_events=True, moved=True)
         self._notify()
 
     @callback
@@ -127,7 +136,7 @@ class ZoneTracker:
             listener()
 
     @callback
-    def _evaluate(self, entity_id: str, fire_events: bool) -> None:
+    def _evaluate(self, entity_id: str, fire_events: bool, moved: bool = False) -> None:
         tracker = self.states[entity_id]
         state = self.hass.states.get(entity_id)
         attrs = state.attributes if state else {}
@@ -156,6 +165,10 @@ class ZoneTracker:
             if signed <= 0 or (zone.id in before and signed <= zone.tolerance):
                 now.add(zone.id)
         tracker.zones = now
+        if self.arrival:
+            # Only a real new position may start asking the phone; drawing
+            # or changing a zone never does.
+            self.arrival.async_position(entity_id, lat, lon, now, start=moved)
 
         if now:
             # Several overlapping zones: explain the smallest, most specific one.

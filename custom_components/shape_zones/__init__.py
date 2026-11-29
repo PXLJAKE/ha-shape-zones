@@ -6,10 +6,14 @@ from dataclasses import dataclass, replace
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import config_validation as cv
 from homeassistant.loader import async_get_integration
+import voluptuous as vol
 
 from . import panel, wake_zone, websocket_api
+from .arrival import ArrivalWatcher, async_request_position
 from .const import (
     CONF_MAX_ACCURACY,
     CONF_OVERLAY,
@@ -23,6 +27,7 @@ from .const import (
     DEFAULT_WAKE_ZONE,
     DOMAIN,
     OVERLAY_NONE,
+    SERVICE_REQUEST_POSITION,
 )
 from .store import ZoneStore
 from .tracker import ZoneTracker
@@ -77,7 +82,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ShapeZonesConfigEntry) -
     await store.async_load()
     hass.data[DOMAIN] = store
 
-    tracker = ZoneTracker(hass, store, settings.trackers, settings.max_accuracy)
+    arrival = ArrivalWatcher(hass, store)
+    tracker = ZoneTracker(hass, store, settings.trackers, settings.max_accuracy, arrival)
     entry.runtime_data = ShapeZonesData(settings, store, tracker)
 
     if not hass.data.get(_WS_REGISTERED):
@@ -90,6 +96,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ShapeZonesConfigEntry) -
 
     tracker.async_start()
     entry.async_on_unload(tracker.async_stop)
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_REQUEST_POSITION,
+        _async_request_position,
+        schema=vol.Schema({vol.Required("entity_id"): cv.entity_ids}),
+    )
+    entry.async_on_unload(lambda: hass.services.async_remove(DOMAIN, SERVICE_REQUEST_POSITION))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
@@ -114,6 +127,19 @@ async def async_remove_entry(hass: HomeAssistant, entry: ShapeZonesConfigEntry) 
     for zone in store.zones:
         await wake_zone.async_delete(hass, zone)
     await store.async_remove()
+
+
+async def _async_request_position(call: ServiceCall) -> None:
+    """Action: ask the phones of people or devices for a fresh position now."""
+    asked = 0
+    for entity_id in call.data["entity_id"]:
+        asked += await async_request_position(call.hass, entity_id)
+    if not asked:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="no_app",
+            translation_placeholders={"entities": ", ".join(call.data["entity_id"])},
+        )
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: ShapeZonesConfigEntry) -> None:

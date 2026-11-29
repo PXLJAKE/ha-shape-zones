@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0-beta.1 – faster arrival
+
+### Added
+
+- Asking for the position on arrival: when somebody enters a wake-up circle but is not inside the shape yet, Shape Zones asks the Home Assistant app for a fresh position after 30, 60 and 120 seconds. It stops as soon as the person is inside or has left the circles. A switch per zone in the editor, on by default.
+- Action `shape_zones.request_position` ("Ask for the position now") for automations, for example before opening a door.
+- Long zones get up to three wake-up circles along their length instead of one huge circle. The circles hug the shape more closely, so phones wake up nearer to the zone and notice leaving sooner.
+- The editor shows the wake-up circles as dashed rings.
+
+### Changed
+
+- The extra room around wake-up circles is 30 m instead of 50 m (still at least 100 m radius).
+- Existing single circles are kept and are split into several circles the next time the zone is changed.
+
 ## 0.2.1 – real screenshots
 
 ### Documentation
