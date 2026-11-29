@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Shape Zones",
+        "description": "Shape Zones lets you draw zones of any shape, for example a long plot of land or a company site. Choose who should be followed. You draw the zones afterwards on the map in the sidebar.",
+        "data": {
+          "trackers": "People and devices",
+          "max_accuracy": "Ignore positions less accurate than"
+        },
+        "data_description": {
+          "trackers": "Shape Zones only checks these. Pick people where you can: Home Assistant then automatically uses the best device of that person.",
+          "max_accuracy": "Phones report a position plus an inaccuracy, e.g. \"plus or minus 40 m\". Worse reports are ignored so a single bad fix cannot throw somebody out of a zone. 100 m works for most phones."
+        }
+      }
+    },
+    "error": {
+      "no_trackers": "Choose at least one person or device."
+    },
+    "abort": {
+      "single_instance_allowed": "Shape Zones is already set up. You can change the settings under Configure."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Shape Zones settings",
+        "data": {
+          "trackers": "People and devices",
+          "max_accuracy": "Ignore positions less accurate than"
+        },
+        "data_description": {
+          "trackers": "Shape Zones only checks these. Pick people where you can: Home Assistant then automatically uses the best device of that person.",
+          "max_accuracy": "Phones report a position plus an inaccuracy, e.g. \"plus or minus 40 m\". Worse reports are ignored so a single bad fix cannot throw somebody out of a zone. 100 m works for most phones."
+        }
+      }
+    },
+    "error": {
+      "no_trackers": "Choose at least one person or device."
+    }
+  }
+}

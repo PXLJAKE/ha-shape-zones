@@ -1,0 +1,14 @@
+{
+  "domain": "shape_zones",
+  "name": "Shape Zones",
+  "after_dependencies": ["person"],
+  "codeowners": ["@PXLJAKE"],
+  "config_flow": true,
+  "documentation": "https://github.com/PXLJAKE/ha-shape-zones",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/PXLJAKE/ha-shape-zones/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.0.1"
+}
