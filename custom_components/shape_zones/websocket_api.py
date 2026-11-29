@@ -36,6 +36,7 @@ ZONE_FIELDS = {
     vol.Optional("icon"): cv.icon,
     vol.Optional("color"): COLOR,
     vol.Optional("tolerance"): vol.All(vol.Coerce(float), vol.Range(min=0, max=MAX_TOLERANCE)),
+    vol.Optional("request_position"): cv.boolean,
 }
 
 
@@ -80,7 +81,13 @@ def ws_list(
     if (store := _store(hass)) is None:
         _not_loaded(connection, msg)
         return
-    connection.send_result(msg["id"], [zone.as_dict() for zone in store.zones])
+    connection.send_result(
+        msg["id"],
+        [
+            {**zone.as_dict(), "wake_circles": wake_zone.current_circles(hass, zone)}
+            for zone in store.zones
+        ],
+    )
 
 
 @websocket_api.require_admin

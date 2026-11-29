@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
@@ -37,7 +38,7 @@ async def test_wake_zone_follows_the_zone(
         {"type": "shape_zones/zones/create", "name": "Garten", "outer": SQUARE}
     )
     zone = (await client.receive_json())["result"]
-    assert zone["wake_zone_id"]
+    assert len(zone["wake_zone_ids"]) == 1
     await hass.async_block_till_done()
     (state,) = _wake_states(hass)
     assert state.name == "Garten (Shape Zones)"
@@ -66,7 +67,7 @@ async def test_no_wake_zone_when_switched_off(
     await client.send_json_auto_id(
         {"type": "shape_zones/zones/create", "name": "Garten", "outer": SQUARE}
     )
-    assert (await client.receive_json())["result"]["wake_zone_id"] is None
+    assert (await client.receive_json())["result"]["wake_zone_ids"] == []
     await hass.async_block_till_done()
     assert _wake_states(hass) == []
 
@@ -89,7 +90,7 @@ async def test_existing_zone_covers_it(
     await client.send_json_auto_id(
         {"type": "shape_zones/zones/create", "name": "Garten", "outer": SQUARE}
     )
-    assert (await client.receive_json())["result"]["wake_zone_id"] is None
+    assert (await client.receive_json())["result"]["wake_zone_ids"] == []
 
 
 async def test_circle_deleted_by_user(
@@ -102,19 +103,19 @@ async def test_circle_deleted_by_user(
         {"type": "shape_zones/zones/create", "name": "Garten", "outer": SQUARE}
     )
     zone = (await client.receive_json())["result"]
-    await wake_zone._collection(hass).async_delete_item(zone["wake_zone_id"])
+    await wake_zone._collection(hass).async_delete_item(zone["wake_zone_ids"][0])
 
     await client.send_json_auto_id(
         {"type": "shape_zones/zones/update", "zone_id": zone["id"], "outer": BIG}
     )
-    assert (await client.receive_json())["result"]["wake_zone_id"] is None
+    assert (await client.receive_json())["result"]["wake_zone_ids"] == []
 
     # Delete a zone whose stored circle is already gone.
     await client.send_json_auto_id(
         {"type": "shape_zones/zones/create", "name": "Wiese", "outer": SQUARE}
     )
     other = (await client.receive_json())["result"]
-    await wake_zone._collection(hass).async_delete_item(other["wake_zone_id"])
+    await wake_zone._collection(hass).async_delete_item(other["wake_zone_ids"][0])
     await client.send_json_auto_id({"type": "shape_zones/zones/delete", "zone_id": other["id"]})
     assert (await client.receive_json())["success"]
 
@@ -163,5 +164,138 @@ async def test_deleting_the_entry_removes_everything(
 
 async def test_delete_circle_without_zone_integration(hass: HomeAssistant) -> None:
     """Nothing breaks when Home Assistant's zones are not loaded."""
-    zone = Zone(id="a", name="A", outer=SQUARE, wake_zone_id="x")
+    zone = Zone(id="a", name="A", outer=SQUARE, wake_zone_ids=["x"])
     await wake_zone.async_delete(hass, zone)
+
+
+# About 300 m long (west-east) and 50 m wide, like a long plot of land.
+LONG = [[48.7, 9.1], [48.7, 9.104083], [48.700449, 9.104083], [48.700449, 9.1]]
+
+
+def test_long_zone_gets_three_smaller_circles() -> None:
+    """A long zone is covered by three circles instead of one huge one."""
+    zone = Zone(id="l", name="Lang", outer=LONG, tolerance=5)
+    circles = wake_zone.circles_for(zone)
+    assert len(circles) == 3
+    single = circle_for(zone)
+    assert all(radius < single[2] for _lat, _lon, radius in circles)
+    # Every corner and points along the middle line are covered.
+    probes = [*LONG] + [[48.7002245, 9.1 + 0.004083 * i / 20] for i in range(21)]
+    for lat, lon in probes:
+        assert wake_zone.near(zone, lat, lon), (lat, lon)
+    assert not wake_zone.near(zone, 48.71, 9.1)
+
+
+def test_slanted_and_l_shaped_zones_are_covered() -> None:
+    """Coverage also holds for a diagonal L-shaped outline."""
+    shape = [
+        [48.7, 9.1],
+        [48.7015, 9.106],
+        [48.7019, 9.1059],
+        [48.7008, 9.1018],
+        [48.7012, 9.1016],
+        [48.7009, 9.1003],
+    ]
+    zone = Zone(id="s", name="Schräg", outer=shape, tolerance=0)
+    circles = wake_zone.circles_for(zone)
+    assert 1 < len(circles) <= 3
+    for lat, lon in shape:
+        assert wake_zone.near(zone, lat, lon)
+    # Points on every edge.
+    for (a_lat, a_lon), (b_lat, b_lon) in zip(shape, [*shape[1:], shape[0]], strict=True):
+        for t in (0.25, 0.5, 0.75):
+            assert wake_zone.near(zone, a_lat + (b_lat - a_lat) * t, a_lon + (b_lon - a_lon) * t)
+
+
+def test_square_keeps_one_circle() -> None:
+    """Compact shapes keep a single circle."""
+    assert len(wake_zone.circles_for(Zone(id="q", name="Q", outer=BIG))) == 1
+
+
+async def test_circles_follow_a_changing_shape(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator
+) -> None:
+    """Making a zone long adds circles, making it compact again removes them."""
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/create", "name": "Garten", "outer": LONG}
+    )
+    zone = (await client.receive_json())["result"]
+    assert len(zone["wake_zone_ids"]) == 3
+    await hass.async_block_till_done()
+    assert sorted(s.name for s in _wake_states(hass)) == [
+        "Garten 1/3 (Shape Zones)",
+        "Garten 2/3 (Shape Zones)",
+        "Garten 3/3 (Shape Zones)",
+    ]
+
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/update", "zone_id": zone["id"], "outer": SQUARE}
+    )
+    assert len((await client.receive_json())["result"]["wake_zone_ids"]) == 1
+    await hass.async_block_till_done()
+    assert [s.name for s in _wake_states(hass)] == ["Garten (Shape Zones)"]
+
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/update", "zone_id": zone["id"], "outer": LONG}
+    )
+    assert len((await client.receive_json())["result"]["wake_zone_ids"]) == 3
+    await hass.async_block_till_done()
+    assert len(_wake_states(hass)) == 3
+
+    # A pure rename keeps the circles and only renames them.
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/update", "zone_id": zone["id"], "name": "Wiese"}
+    )
+    assert len((await client.receive_json())["result"]["wake_zone_ids"]) == 3
+    await hass.async_block_till_done()
+    assert all(s.name.startswith("Wiese ") for s in _wake_states(hass))
+
+
+async def test_one_of_several_circles_deleted_by_user(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator
+) -> None:
+    """Deleting one circle by hand stops Shape Zones managing that zone's circles."""
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/create", "name": "Garten", "outer": LONG}
+    )
+    zone = (await client.receive_json())["result"]
+    await wake_zone._collection(hass).async_delete_item(zone["wake_zone_ids"][0])
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/update", "zone_id": zone["id"], "tolerance": 20}
+    )
+    assert (await client.receive_json())["result"]["wake_zone_ids"] == []
+    await hass.async_block_till_done()
+    assert _wake_states(hass) == []
+
+
+def test_small_zone_has_one_circle() -> None:
+    """Zones that fit into the smallest circle are not split."""
+    tiny = [[48.7, 9.1], [48.7, 9.1003], [48.70005, 9.1003], [48.70005, 9.1]]
+    assert len(wake_zone.circles_for(Zone(id="t", name="t", outer=tiny, tolerance=0))) == 1
+
+
+async def test_list_shows_the_circles(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator
+) -> None:
+    """The editor gets the circles that exist, to draw them as dashed rings."""
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/create", "name": "Garten", "outer": LONG}
+    )
+    zone = (await client.receive_json())["result"]
+    await hass.async_block_till_done()
+    await client.send_json_auto_id({"type": "shape_zones/zones/list"})
+    (listed,) = (await client.receive_json())["result"]
+    assert len(listed["wake_circles"]) == 3
+    assert all(radius >= 100 for _lat, _lon, radius in listed["wake_circles"])
+
+    # A circle whose zone entity is missing is left out.
+    entity_id = er.async_get(hass).async_get_entity_id("zone", "zone", zone["wake_zone_ids"][0])
+    hass.states.async_remove(entity_id)
+    await client.send_json_auto_id({"type": "shape_zones/zones/list"})
+    assert len((await client.receive_json())["result"][0]["wake_circles"]) == 2

@@ -87,3 +87,24 @@ async def test_load_skips_broken_entries(hass: HomeAssistant, hass_storage: dict
     store = ZoneStore(hass)
     await store.async_load()
     assert [z.id for z in store.zones] == ["a"]
+
+
+async def test_old_single_wake_zone_is_converted(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    """Zones saved by 0.2 with one ``wake_zone_id`` keep their circle."""
+    hass_storage[STORAGE_KEY] = {
+        "version": 1,
+        "key": STORAGE_KEY,
+        "data": {
+            "zones": [
+                {"id": "a", "name": "A", "outer": SQUARE, "wake_zone_id": "circle"},
+                {"id": "b", "name": "B", "outer": SQUARE, "wake_zone_id": None},
+            ]
+        },
+    }
+    store = ZoneStore(hass)
+    await store.async_load()
+    assert store.get("a").wake_zone_ids == ["circle"]
+    assert store.get("b").wake_zone_ids == []
+    assert store.get("a").request_position is True

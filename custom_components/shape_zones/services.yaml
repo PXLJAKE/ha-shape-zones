@@ -1,0 +1,11 @@
+request_position:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: person
+            - domain: device_tracker
+              integration: mobile_app

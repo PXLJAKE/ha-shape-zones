@@ -2,6 +2,12 @@
 
 The authoritative list is [CHANGELOG.md](https://github.com/PXLJAKE/ha-shape-zones/blob/main/CHANGELOG.md) in the repository. Releases are published on the [releases page](https://github.com/PXLJAKE/ha-shape-zones/releases).
 
+## 0.3.0
+
+- Shape Zones asks the phone for its position 30, 60 and 120 seconds after you get near a zone, so arriving is noticed quickly. Switch per zone, on by default.
+- New action "Ask for the position now" for automations.
+- Long zones get up to three wake-up circles; the editor shows them as dashed rings.
+
 ## 0.2.1
 
 - Real screenshots from Home Assistant in the README and on this website. Hamburg parcel boundaries checked on a real map. No change to the integration itself.

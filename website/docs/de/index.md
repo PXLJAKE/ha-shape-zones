@@ -17,7 +17,7 @@ Zonen in Home Assistant sind Kreise. Ein langes Grundstück, ein Hof, der Garten
 - **Import** aus GeoJSON und KML (Google My Maps, Google Earth) und **Export** als GeoJSON.
 - **Eine Dashboard-Karte**, die die Zonen zeigt und wer wo ist.
 - **Amtliche Flurstücksgrenzen** als zuschaltbare Kartenebene für viele Regionen in Deutschland, Österreich, Belgien und den Niederlanden, oder ein eigener WMS-Dienst.
-- **Eine optionale runde Weck-Zone**, damit die Handy-App in der Nähe ihre Position meldet (siehe [Handys und die Weck-Zone](wake-zone.md)).
+- **Optionale runde Weck-Kreise** (bis zu drei pro Zone), damit die Handy-App in der Nähe ihre Position meldet, und **Nachfragen beim Ankommen**, damit du schnell als „drin“ erkannt wirst (siehe [So erkennt Shape Zones, wo du bist](wake-zone.md)).
 
 Deutsch und Englisch, automatisch passend zur Sprache deines Home Assistant.
 

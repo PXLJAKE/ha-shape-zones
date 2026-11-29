@@ -2,7 +2,7 @@
 
 ## Brauche ich noch normale Home-Assistant-Zonen?
 
-Für Shape Zones nicht. Jede gezeichnete Zone gilt für alle Personen und Geräte, die du in den [Einstellungen](configuration.md) gewählt hast. Die Zone **Zuhause** bleibt, Home Assistant braucht sie. Eine runde Zone kann dem Handy helfen, seine Position zu schicken, siehe [Handys und die Weck-Zone](wake-zone.md).
+Für Shape Zones nicht. Jede gezeichnete Zone gilt für alle Personen und Geräte, die du in den [Einstellungen](configuration.md) gewählt hast. Die Zone **Zuhause** bleibt, Home Assistant braucht sie. Eine runde Zone kann dem Handy helfen, seine Position zu schicken, siehe [So erkennt Shape Zones, wo du bist](wake-zone.md).
 
 ## Soll ich die Person oder das Gerät wählen?
 

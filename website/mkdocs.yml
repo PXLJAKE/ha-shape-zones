@@ -84,7 +84,7 @@ plugins:
             Sensors and automations: Sensoren und Automationen
             Dashboard card: Dashboard-Karte
             Parcel boundaries: Flurstücksgrenzen
-            Phones and the wake-up zone: Handys und die Weck-Zone
+            How Shape Zones knows where you are: So erkennt Shape Zones, wo du bist
             Privacy and resources: Datenschutz und Ressourcen
             FAQ: FAQ
             Troubleshooting: Fehlersuche
@@ -100,7 +100,7 @@ nav:
       - Sensors and automations: usage/automations.md
       - Dashboard card: usage/card.md
   - Parcel boundaries: parcels.md
-  - Phones and the wake-up zone: wake-zone.md
+  - How Shape Zones knows where you are: wake-zone.md
   - Privacy and resources: privacy.md
   - FAQ: faq.md
   - Troubleshooting: troubleshooting.md

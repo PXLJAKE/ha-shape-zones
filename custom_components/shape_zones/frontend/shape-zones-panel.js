@@ -23,6 +23,8 @@ const TEXT = {
     color: "Farbe",
     icon: "Symbol",
     tolerance: "Toleranz-Rand",
+    requestPosition: "Beim Ankommen die Position nachfragen",
+    requestPositionHelp: "Kommt jemand in die Nähe dieser Zone, ist aber noch nicht drin, bittet Shape Zones die Home-Assistant-App nach 30, 60 und 120 Sekunden um eine frische Position. Sonst meldet sich ein iPhone oft erst nach 15 Minuten. Ausschalten für kleine Zonen innerhalb einer größeren (z. B. „Haustür“ in „Grundstück“).",
     toleranceHelp: "Wer am Zaun steht, springt nicht ständig rein und raus: Verlassen zählt erst, wenn man so viele Meter draußen ist. Der hellere Rand um die Zone auf der Karte zeigt genau diesen Bereich.",
     map: "Karte",
     satellite: "Satellit",
@@ -68,6 +70,8 @@ const TEXT = {
     color: "Colour",
     icon: "Icon",
     tolerance: "Tolerance margin",
+    requestPosition: "Ask for the position on arrival",
+    requestPositionHelp: "When somebody gets near this zone but is not inside yet, Shape Zones asks the Home Assistant app for a fresh position after 30, 60 and 120 seconds. Otherwise an iPhone often reports only every 15 minutes. Switch it off for small zones inside a bigger one (e.g. “Front door” inside “Property”).",
     toleranceHelp: "Somebody standing at the fence does not flicker in and out: leaving only counts once they are this many metres outside. The lighter band around the zone on the map shows exactly this area.",
     map: "Map",
     satellite: "Satellite",
@@ -366,6 +370,8 @@ class ShapeZonesPanel extends HTMLElement {
         .zone:hover { background: var(--secondary-background-color, #f3f3f3); }
         .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
         .zone .meta { font-size: 13px; color: var(--secondary-text-color); }
+        label.check { display: flex; align-items: center; gap: 8px; margin-top: 12px; cursor: pointer; font-size: 14px; color: var(--primary-text-color); }
+        label.check input { width: 18px; height: 18px; margin: 0; }
         .help { font-size: 14px; color: var(--secondary-text-color); line-height: 1.4; margin: 8px 0; }
         label { display: block; font-size: 13px; color: var(--secondary-text-color); margin-top: 12px; }
         select { width: 100%; box-sizing: border-box; font: inherit; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--divider-color, #ccc); background: var(--primary-background-color); color: var(--primary-text-color); }
@@ -550,6 +556,12 @@ class ShapeZonesPanel extends HTMLElement {
     if (this._margin) this._margin.redraw();
     this._zoneLayer.clearLayers();
     for (const zone of this._zones) {
+      // Wake-up circles: dashed, not clickable, only to show where the phone wakes up.
+      for (const [lat, lon, radius] of zone.wake_circles || []) {
+        L.circle([lat, lon], {
+          radius, color: zone.color, weight: 1.5, dashArray: "6 6", fill: false, interactive: false,
+        }).addTo(this._zoneLayer);
+      }
       if (this._draft && this._draft.id === zone.id) continue;
       const poly = L.polygon([zone.outer, ...zone.holes], {
         color: zone.color, weight: 2, fillOpacity: 0.2,
@@ -587,6 +599,7 @@ class ShapeZonesPanel extends HTMLElement {
       color: COLORS[this._zones.length % COLORS.length],
       icon: "mdi:vector-polygon",
       tolerance: 10,
+      request_position: true,
       outer: [],
       holes: [],
     };
@@ -731,7 +744,7 @@ class ShapeZonesPanel extends HTMLElement {
       this._showMessage(t.tooFew, true);
       return;
     }
-    const payload = { name, outer: d.outer, holes: d.holes, color: d.color, icon: d.icon || "mdi:vector-polygon", tolerance: Number(d.tolerance) };
+    const payload = { name, outer: d.outer, holes: d.holes, color: d.color, icon: d.icon || "mdi:vector-polygon", tolerance: Number(d.tolerance), request_position: d.request_position !== false };
     try {
       if (d.id) await this._hass.callWS({ type: "shape_zones/zones/update", zone_id: d.id, ...payload });
       else await this._hass.callWS({ type: "shape_zones/zones/create", ...payload });
@@ -923,6 +936,8 @@ class ShapeZonesPanel extends HTMLElement {
         <div class="tol"><input type="range" name="tolerance" min="0" max="100" step="1" value="${Number(d.tolerance)}"><input type="number" name="tolerance_n" min="0" max="100" value="${Number(d.tolerance)}"> m</div>
       </label>
       <p class="help">${escapeHtml(t.toleranceHelp)}</p>
+      <label class="check"><input type="checkbox" name="request_position" ${d.request_position !== false ? "checked" : ""}> ${escapeHtml(t.requestPosition)}</label>
+      <p class="help">${escapeHtml(t.requestPositionHelp)}</p>
       <p class="help">${d.outer.length} ${escapeHtml(t.corners)}</p>
       <div class="row">
         <button class="primary" data-act="save">${escapeHtml(t.save)}</button>
@@ -940,6 +955,7 @@ class ShapeZonesPanel extends HTMLElement {
       q("tolerance_n").value = d.tolerance;
       if (this._margin) this._margin.redraw(); // the lighter band follows the slider
     };
+    q("request_position").addEventListener("change", (ev) => { d.request_position = ev.target.checked; });
     q("tolerance").addEventListener("input", (ev) => setTol(ev.target.value));
     q("tolerance_n").addEventListener("change", (ev) => setTol(ev.target.value));
     this._bind({ save: () => this._save(), cancel: () => this._cancel(), corner: () => this._deleteCorner(), delete: () => this._delete() });

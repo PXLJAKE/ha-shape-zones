@@ -24,7 +24,8 @@ Zonen in Home Assistant sind Kreise. Ein langes Grundstück, ein Hof, der Garten
 - **Import** aus GeoJSON und KML (Google My Maps, Google Earth) mit Vorschau, **Export** als GeoJSON.
 - **Dashboard-Karte** mit visuellem Editor, wird automatisch geladen.
 - **Amtliche Flurstücksgrenzen** als Kartenebene für zwölf Bundesländer, Österreich, Belgien und die Niederlande, oder ein eigener WMS-Dienst.
-- **Runde Weck-Zone (optional):** Handys können nur Kreise überwachen. Shape Zones legt auf Wunsch um jede neue Zone eine normale runde Zone an, damit die Handy-App in der Nähe ihre Position meldet.
+- **Runde Weck-Kreise (optional):** Handys können nur Kreise überwachen. Shape Zones legt auf Wunsch um jede neue Zone normale runde Zonen an, bei langen Zonen bis zu drei hintereinander, damit die Handy-App in der Nähe ihre Position meldet.
+- **Nachfragen beim Ankommen:** Bist du in der Nähe, aber noch nicht drin, bittet Shape Zones die Home-Assistant-App nach 30, 60 und 120 Sekunden um eine frische Position. Dazu kommt die Aktion **Position jetzt abfragen** für Automationen.
 
 ![Übersicht auf der Straßenkarte](docs/overview-de.png)
 
@@ -61,7 +62,7 @@ Später änderbar unter **Einstellungen → Geräte & Dienste → Shape Zones �
 | Personen und Geräte | – | Shape Zones prüft nur diese. Wenn möglich Personen wählen. |
 | Positionen ignorieren, die ungenauer sind als | 100 m | Ein einzelner ungenauer Ausreißer wirft niemanden aus einer Zone. |
 | Editor in der Seitenleiste anzeigen | an | Aus: Editor über „Öffnen“ bei den Shape-Zones-Geräten. |
-| Runde Weck-Zone für neue Zonen anlegen | aus | Siehe oben. |
+| Runde Weck-Zonen für neue Zonen anlegen | aus | Siehe oben. |
 
 Die Flurstücksgrenzen wählst du direkt im Editor, links unter der Zonenliste.
 
@@ -99,7 +100,8 @@ Home Assistant zones are circles. A long plot of land, a farm, a garden behind t
 - **Import** from GeoJSON and KML with preview, **export** as GeoJSON.
 - **Dashboard card** with visual editor, loaded automatically.
 - **Official parcel boundaries** as a map layer for twelve German states, Austria, Belgium and the Netherlands, or your own WMS service.
-- **Round wake-up zone (optional):** phones can only watch circles. Shape Zones can create a normal round zone around each new zone, so the phone app reports its position when you come near.
+- **Round wake-up circles (optional):** phones can only watch circles. Shape Zones can create normal round zones around each new zone, up to three along a long zone, so the phone app reports its position when you come near.
+- **Asking on arrival:** when you are near but not inside yet, Shape Zones asks the Home Assistant app for a fresh position after 30, 60 and 120 seconds. Plus the action **Ask for the position now** for automations.
 
 ![Overview on the street map](docs/overview-en.png)
 
@@ -122,7 +124,7 @@ Or by hand: HACS → **⋮ → Custom repositories** → add `https://github.com
 | People and devices | – | Shape Zones only checks these. Choose people where you can. |
 | Ignore positions less accurate than | 100 m | A single inaccurate fix does not throw anybody out of a zone. |
 | Show the editor in the sidebar | on | When off, open the editor with "Open" on the Shape Zones devices. |
-| Create a round wake-up zone for new zones | off | See above. |
+| Create round wake-up zones for new zones | off | See above. |
 
 The parcel boundaries are chosen directly in the editor, on the left below the list of zones.
 
