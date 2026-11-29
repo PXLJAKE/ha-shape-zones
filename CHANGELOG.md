@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 – fix for newer Home Assistant versions
+
+### Fixed
+
+- Shape Zones did not start on newer Home Assistant versions ("cannot import name 'DATA_ZONE_STORAGE_COLLECTION'"). Because it could not load, it could also not be configured or deleted. The round wake-up zones now find Home Assistant's zones in both the old and the new place.
+
 ## 0.1.0 – first stable version
 
 Everything from the four preview versions, now as a regular release for the HACS default list. No functional changes since 0.1.0-beta.4.
