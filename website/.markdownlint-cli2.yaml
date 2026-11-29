@@ -1,0 +1,11 @@
+# Rules for the documentation pages in website/docs.
+config:
+  default: true
+  # Long lines are fine, the pages are prose and tables.
+  MD013: false
+  # Admonitions ("!!! note") indent their body with four spaces.
+  MD046: false
+  # The changelog page pulls its content in with a snippet line.
+  MD041: true
+globs:
+  - "docs/**/*.md"

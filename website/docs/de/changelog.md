@@ -1,0 +1,18 @@
+# Changelog
+
+Maßgeblich ist [CHANGELOG.md](https://github.com/PXLJAKE/ha-shape-zones/blob/main/CHANGELOG.md) im Repository (auf Englisch). Die Versionen stehen auf der [Release-Seite](https://github.com/PXLJAKE/ha-shape-zones/releases).
+
+## 0.1.0
+
+Erste stabile Version. Sie enthält alles aus den vier Vorabversionen:
+
+- Zonen-Editor in der Seitenleiste mit Straßenkarte und Satellitenbild, Ecken zum Ziehen, Hinzufügen und Löschen.
+- Toleranz-Rand pro Zone, als hellerer Streifen auf der Karte sichtbar.
+- Belegt- und Personen-Sensor pro Zone, ein Zonen-Sensor pro Person mit Abstand und Begründung in Klartext.
+- Ereignisse `shape_zones_enter` und `shape_zones_leave`.
+- Import aus GeoJSON und KML, Export als GeoJSON.
+- Dashboard-Karte mit visuellem Editor.
+- Amtliche Flurstücksgrenzen für zwölf Bundesländer, Österreich, Belgien und die Niederlande, oder eine eigene WMS-Ebene.
+- Optionale runde Weck-Zone für neue Zonen.
+- Dieselbe Straßenkarte wie in den Karten von Home Assistant (ab Home Assistant 2026.10), dunkel im dunklen Modus.
+- Deutsch und Englisch.
