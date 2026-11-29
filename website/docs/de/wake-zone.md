@@ -98,6 +98,12 @@ actions:
 
 Deshalb legt Shape Zones höchstens drei Kreise pro Zone an.
 
+## Was, wenn Home Assistant die Zonen ändert?
+
+Home Assistant hat keine offizielle Schnittstelle, über die eine Erweiterung Zonen anlegen kann. Shape Zones legt die Weck-Kreise deshalb über einen internen Teil der Zonen-Integration an. Der hat sich zwischen Home-Assistant-Versionen schon einmal geändert und kann sich wieder ändern.
+
+Shape Zones prüft das bei jedem Anlegen, Ändern und Löschen. Passt etwas nicht, lässt es die Kreise einfach weg und schreibt eine Warnung ins Log. Deine gezeichnete Zone wird trotzdem gespeichert und funktioniert weiter, nur das Handy wird in der Nähe dann nicht extra geweckt. Melde die Warnung bitte als [Issue](https://github.com/PXLJAKE/ha-shape-zones/issues), dann passe ich das an.
+
 ## Darf ich den Kreis löschen?
 
 Ja, es sind normale Zonen. Löschst du einen der Kreise einer Zone, entfernt Shape Zones bei der nächsten Änderung dieser Zone auch die übrigen und legt für sie keine neuen mehr an. Deine Zone funktioniert weiter, nur meldet das Handy dort vielleicht seltener.

@@ -2,6 +2,10 @@
 
 Maßgeblich ist [CHANGELOG.md](https://github.com/PXLJAKE/ha-shape-zones/blob/main/CHANGELOG.md) im Repository (auf Englisch). Die Versionen stehen auf der [Release-Seite](https://github.com/PXLJAKE/ha-shape-zones/releases).
 
+## 0.3.1
+
+- Die Weck-Kreise sind robuster: Ändert ein Home-Assistant-Update den internen Teil, über den sie angelegt werden, lässt Shape Zones die Kreise weg und warnt im Log, statt beim Speichern abzubrechen.
+
 ## 0.3.0
 
 - Shape Zones fragt 30, 60 und 120 Sekunden, nachdem du in die Nähe einer Zone kommst, nach deiner Position. So wird das Ankommen schnell erkannt. Schalter pro Zone, standardmäßig an.
