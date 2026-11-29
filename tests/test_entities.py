@@ -76,6 +76,7 @@ async def test_enter_leave_with_tolerance(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
     assert hass.states.get(OCCUPIED).state == "on"
     assert hass.states.get(OCCUPIED).attributes["entity_ids"] == ["person.jake"]
+    assert hass.states.get(OCCUPIED).attributes["zone_id"] == zone.id
     assert hass.states.get(COUNT).state == "1"
     jake = hass.states.get(JAKE)
     assert jake.state == "Grundstück"

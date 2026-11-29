@@ -41,4 +41,8 @@ class ZoneOccupiedSensor(ZoneEntity, BinarySensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Who is inside."""
-        return {"entity_ids": self._data.tracker.people_in(self._zone_id)}
+        return {
+            "entity_ids": self._data.tracker.people_in(self._zone_id),
+            # Lets the dashboard card find the sensor that belongs to a zone.
+            "zone_id": self._zone_id,
+        }

@@ -13,6 +13,7 @@ from .const import DOMAIN, PANEL_URL
 STATIC_URL = f"/{DOMAIN}_static"
 FRONTEND_DIR = Path(__file__).parent / "frontend"
 _STATIC_REGISTERED = f"{DOMAIN}_static_registered"
+_CARD_REGISTERED = f"{DOMAIN}_card_registered"
 
 
 async def async_register_panel(hass: HomeAssistant, version: str, show_in_sidebar: bool) -> None:
@@ -25,6 +26,12 @@ async def async_register_panel(hass: HomeAssistant, version: str, show_in_sideba
             [StaticPathConfig(STATIC_URL, str(FRONTEND_DIR), cache_headers=True)]
         )
         hass.data[_STATIC_REGISTERED] = True
+
+    # The dashboard card is loaded on every dashboard automatically,
+    # so nobody has to add it as a resource by hand.
+    card_url = f"{STATIC_URL}/shape-zones-card.js?v={version}"
+    frontend.add_extra_js_url(hass, card_url)
+    hass.data[_CARD_REGISTERED] = card_url
 
     await panel_custom.async_register_panel(
         hass,
@@ -40,5 +47,7 @@ async def async_register_panel(hass: HomeAssistant, version: str, show_in_sideba
 
 
 def async_remove_panel(hass: HomeAssistant) -> None:
-    """Remove the sidebar entry."""
+    """Remove the editor page and the dashboard card."""
     frontend.async_remove_panel(hass, PANEL_URL)
+    if card_url := hass.data.pop(_CARD_REGISTERED, None):
+        frontend.remove_extra_js_url(hass, card_url)
