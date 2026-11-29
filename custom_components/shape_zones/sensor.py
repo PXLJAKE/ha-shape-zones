@@ -65,6 +65,7 @@ class TrackerZoneSensor(SensorEntity):
             identifiers={(DOMAIN, entry.entry_id)},
             name="Shape Zones",
             manufacturer="Shape Zones",
+            model="Overview",
             entry_type=DeviceEntryType.SERVICE,
             configuration_url=f"homeassistant://{PANEL_URL}",
         )
