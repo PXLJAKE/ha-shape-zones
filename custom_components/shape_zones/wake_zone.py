@@ -13,8 +13,8 @@ extra smaller zone would change what the person's state shows.
 from __future__ import annotations
 
 import logging
+from typing import Any
 
-from homeassistant.components.zone import DATA_ZONE_STORAGE_COLLECTION
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.collection import ItemNotFound
 from homeassistant.util.location import distance
@@ -22,6 +22,8 @@ from homeassistant.util.location import distance
 from .store import Zone, ZoneStore
 
 _LOGGER = logging.getLogger(__name__)
+
+ZONE_DOMAIN = "zone"
 
 # Extra room around the shape, so the phone reports a little before it
 # reaches the edge (GPS jitter, the tolerance margin, walking speed).
@@ -64,13 +66,24 @@ def _fields(zone: Zone) -> dict[str, object]:
     }
 
 
+def _collection(hass: HomeAssistant) -> Any:
+    """The storage collection of Home Assistant's zones.
+
+    Home Assistant keeps it under ``hass.data["zone"]``: directly up to
+    2026.x, inside a ``ZoneData`` object (``.storage_collection``) in newer
+    versions. The constant names changed too, so neither is imported.
+    """
+    data = hass.data.get(ZONE_DOMAIN)
+    return getattr(data, "storage_collection", data)
+
+
 async def async_create(hass: HomeAssistant, store: ZoneStore, zone: Zone) -> None:
     """Create the circle for a new zone unless an existing zone covers it."""
     fields = _fields(zone)
     if covering := _covered(hass, fields["latitude"], fields["longitude"], fields["radius"]):
         _LOGGER.debug("No wake-up zone for %s: %s already covers it", zone.name, covering)
         return
-    item = await hass.data[DATA_ZONE_STORAGE_COLLECTION].async_create_item(fields)
+    item = await _collection(hass).async_create_item(fields)
     store.async_update(zone.id, wake_zone_id=item["id"])
 
 
@@ -79,9 +92,7 @@ async def async_update(hass: HomeAssistant, store: ZoneStore, zone: Zone) -> Non
     if not zone.wake_zone_id:
         return
     try:
-        await hass.data[DATA_ZONE_STORAGE_COLLECTION].async_update_item(
-            zone.wake_zone_id, _fields(zone)
-        )
+        await _collection(hass).async_update_item(zone.wake_zone_id, _fields(zone))
     except ItemNotFound:
         # Deleted by the user in Home Assistant: respect that, do not recreate.
         store.async_update(zone.id, wake_zone_id=None)
@@ -92,6 +103,6 @@ async def async_delete(hass: HomeAssistant, zone: Zone) -> None:
     if not zone.wake_zone_id:
         return
     try:
-        await hass.data[DATA_ZONE_STORAGE_COLLECTION].async_delete_item(zone.wake_zone_id)
+        await _collection(hass).async_delete_item(zone.wake_zone_id)
     except ItemNotFound:
         _LOGGER.debug("Wake-up zone of %s was already removed", zone.name)

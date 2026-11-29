@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from homeassistant.components.zone import DATA_ZONE_STORAGE_COLLECTION
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
+from custom_components.shape_zones import wake_zone
 from custom_components.shape_zones.const import CONF_TRACKERS, DOMAIN
 from custom_components.shape_zones.store import Zone
 from custom_components.shape_zones.wake_zone import circle_for
@@ -76,7 +76,7 @@ async def test_existing_zone_covers_it(
 ) -> None:
     """Inside an existing larger zone (e.g. Home) no extra circle is made."""
     await _setup(hass)
-    zones = hass.data[DATA_ZONE_STORAGE_COLLECTION]
+    zones = wake_zone._collection(hass)
     # A passive zone does not wake the phone, so it does not count.
     await zones.async_create_item(
         {"name": "Passiv", "latitude": 48.7005, "longitude": 9.101, "radius": 5000, "passive": True}
@@ -102,7 +102,7 @@ async def test_circle_deleted_by_user(
         {"type": "shape_zones/zones/create", "name": "Garten", "outer": SQUARE}
     )
     zone = (await client.receive_json())["result"]
-    await hass.data[DATA_ZONE_STORAGE_COLLECTION].async_delete_item(zone["wake_zone_id"])
+    await wake_zone._collection(hass).async_delete_item(zone["wake_zone_id"])
 
     await client.send_json_auto_id(
         {"type": "shape_zones/zones/update", "zone_id": zone["id"], "outer": BIG}
@@ -114,7 +114,7 @@ async def test_circle_deleted_by_user(
         {"type": "shape_zones/zones/create", "name": "Wiese", "outer": SQUARE}
     )
     other = (await client.receive_json())["result"]
-    await hass.data[DATA_ZONE_STORAGE_COLLECTION].async_delete_item(other["wake_zone_id"])
+    await wake_zone._collection(hass).async_delete_item(other["wake_zone_id"])
     await client.send_json_auto_id({"type": "shape_zones/zones/delete", "zone_id": other["id"]})
     assert (await client.receive_json())["success"]
 
@@ -126,3 +126,14 @@ def test_circle_has_a_minimum_size() -> None:
     assert radius == 100
     _lat, _lon, radius = circle_for(Zone(id="y", name="y", outer=BIG))
     assert radius > 800
+
+
+async def test_collection_newer_home_assistant(hass: HomeAssistant) -> None:
+    """Newer Home Assistant keeps the collection inside a ZoneData object."""
+
+    class ZoneData:
+        storage_collection = object()
+
+    data = ZoneData()
+    hass.data["zone"] = data
+    assert wake_zone._collection(hass) is ZoneData.storage_collection

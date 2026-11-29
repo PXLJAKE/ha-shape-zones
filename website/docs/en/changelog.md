@@ -2,6 +2,10 @@
 
 The authoritative list is [CHANGELOG.md](https://github.com/PXLJAKE/ha-shape-zones/blob/main/CHANGELOG.md) in the repository. Releases are published on the [releases page](https://github.com/PXLJAKE/ha-shape-zones/releases).
 
+## 0.1.1
+
+- Fixed: Shape Zones did not start on newer Home Assistant versions, and could therefore not be configured or deleted.
+
 ## 0.1.0
 
 First stable version. It contains everything from the four preview versions:
