@@ -1,0 +1,133 @@
+"""Websocket commands used by the zone editor."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from homeassistant.components import websocket_api
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import config_validation as cv
+import voluptuous as vol
+
+from .const import DOMAIN, MAX_TOLERANCE
+from .geometry import ShapeError
+from .store import ZoneStore
+
+POINT = vol.All(vol.ExactSequence([vol.Coerce(float), vol.Coerce(float)]), list)
+RING = vol.All([POINT], vol.Length(min=3))
+COLOR = vol.Match(r"^#[0-9a-fA-F]{6}$")
+
+ZONE_FIELDS = {
+    vol.Optional("name"): vol.All(cv.string, vol.Strip, vol.Length(min=1, max=50)),
+    vol.Optional("outer"): RING,
+    vol.Optional("holes"): [RING],
+    vol.Optional("icon"): cv.icon,
+    vol.Optional("color"): COLOR,
+    vol.Optional("tolerance"): vol.All(vol.Coerce(float), vol.Range(min=0, max=MAX_TOLERANCE)),
+}
+
+
+@callback
+def async_register(hass: HomeAssistant) -> None:
+    """Register the commands once per Home Assistant start."""
+    websocket_api.async_register_command(hass, ws_list)
+    websocket_api.async_register_command(hass, ws_create)
+    websocket_api.async_register_command(hass, ws_update)
+    websocket_api.async_register_command(hass, ws_delete)
+
+
+def _store(hass: HomeAssistant) -> ZoneStore | None:
+    return hass.data.get(DOMAIN)
+
+
+def _not_loaded(connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    connection.send_error(msg["id"], "not_loaded", "Shape Zones ist nicht eingerichtet.")
+
+
+def _shape_error(
+    connection: websocket_api.ActiveConnection, msg: dict[str, Any], err: ShapeError
+) -> None:
+    connection.send_error(msg["id"], f"invalid_shape_{err.reason}", str(err))
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/zones/list"})
+@callback
+def ws_list(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Return all zones."""
+    if (store := _store(hass)) is None:
+        _not_loaded(connection, msg)
+        return
+    connection.send_result(msg["id"], [zone.as_dict() for zone in store.zones])
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/zones/create",
+        **{
+            vol.Required(k.schema) if k.schema in ("name", "outer") else k: v
+            for k, v in ZONE_FIELDS.items()
+        },
+    }
+)
+@callback
+def ws_create(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Create a zone."""
+    if (store := _store(hass)) is None:
+        _not_loaded(connection, msg)
+        return
+    values = {k: v for k, v in msg.items() if k not in ("id", "type")}
+    try:
+        zone = store.async_create(**values)
+    except ShapeError as err:
+        _shape_error(connection, msg, err)
+        return
+    connection.send_result(msg["id"], zone.as_dict())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/zones/update", vol.Required("zone_id"): str, **ZONE_FIELDS}
+)
+@callback
+def ws_update(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Change a zone."""
+    if (store := _store(hass)) is None:
+        _not_loaded(connection, msg)
+        return
+    values = {k: v for k, v in msg.items() if k not in ("id", "type", "zone_id")}
+    try:
+        zone = store.async_update(msg["zone_id"], **values)
+    except KeyError:
+        connection.send_error(msg["id"], "not_found", "Diese Zone gibt es nicht.")
+        return
+    except ShapeError as err:
+        _shape_error(connection, msg, err)
+        return
+    connection.send_result(msg["id"], zone.as_dict())
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{DOMAIN}/zones/delete", vol.Required("zone_id"): str}
+)
+@callback
+def ws_delete(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Delete a zone."""
+    if (store := _store(hass)) is None:
+        _not_loaded(connection, msg)
+        return
+    try:
+        store.async_delete(msg["zone_id"])
+    except KeyError:
+        connection.send_error(msg["id"], "not_found", "Diese Zone gibt es nicht.")
+        return
+    connection.send_result(msg["id"])
