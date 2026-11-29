@@ -155,6 +155,9 @@ function createMarginLayer(L, getShapes) {
       const map = this._map;
       if (!map) return this;
       const size = map.getSize();
+      // A hidden panel (another page is open) has no size: nothing to draw,
+      // and drawing an empty canvas would throw an error.
+      if (!size.x || !size.y) return this;
       const ratio = window.devicePixelRatio || 1;
       const canvas = this._canvas;
       canvas.width = size.x * ratio;

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0-beta.2 – small fix
+
+### Fixed
+
+- No more error in the browser log ("drawImage … width or height of 0") when the Shape Zones page is open in the background while another page is shown.
+
 ## 0.3.0-beta.1 – faster arrival
 
 ### Added
