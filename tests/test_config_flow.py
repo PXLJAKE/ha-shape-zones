@@ -62,8 +62,8 @@ async def test_options_flow(hass: HomeAssistant) -> None:
     )
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert entry.runtime_data.trackers == ["device_tracker.car"]
-    assert entry.runtime_data.max_accuracy == 50
+    assert entry.runtime_data.settings.trackers == ["device_tracker.car"]
+    assert entry.runtime_data.settings.max_accuracy == 50
 
 
 async def test_options_flow_needs_a_tracker(hass: HomeAssistant) -> None:

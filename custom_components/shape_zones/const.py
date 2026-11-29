@@ -22,3 +22,8 @@ TRACKER_DOMAINS: Final = ("person", "device_tracker")
 # edge. This stops "in, out, in" flickering when standing at the fence.
 DEFAULT_TOLERANCE: Final = 10
 MAX_TOLERANCE: Final = 100
+
+EVENT_ENTER: Final = f"{DOMAIN}_enter"
+EVENT_LEAVE: Final = f"{DOMAIN}_leave"
+SIGNAL_ZONES_CHANGED: Final = f"{DOMAIN}_zones_changed"
+STATE_OUTSIDE: Final = "outside"

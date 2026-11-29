@@ -22,8 +22,8 @@ async def test_setup_and_unload(hass: HomeAssistant) -> None:
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.LOADED
-    assert entry.runtime_data.trackers == ["person.jake"]
-    assert entry.runtime_data.max_accuracy == DEFAULT_MAX_ACCURACY
+    assert entry.runtime_data.settings.trackers == ["person.jake"]
+    assert entry.runtime_data.settings.max_accuracy == DEFAULT_MAX_ACCURACY
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
@@ -39,4 +39,4 @@ async def test_options_win_over_data(hass: HomeAssistant) -> None:
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
-    assert entry.runtime_data.max_accuracy == 30
+    assert entry.runtime_data.settings.max_accuracy == 30

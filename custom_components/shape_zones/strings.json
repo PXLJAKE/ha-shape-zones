@@ -38,5 +38,23 @@
     "error": {
       "no_trackers": "Choose at least one person or device."
     }
+  },
+  "entity": {
+    "binary_sensor": {
+      "occupied": {
+        "name": "Occupied"
+      }
+    },
+    "sensor": {
+      "count": {
+        "name": "People"
+      },
+      "tracker_zone": {
+        "name": "{name} zone",
+        "state": {
+          "outside": "Not in a zone"
+        }
+      }
+    }
   }
 }
