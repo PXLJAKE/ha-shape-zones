@@ -9,6 +9,10 @@ Damit du dein Grundstück genau nachzeichnen kannst, blendet Shape Zones auf Wun
 
 Die Grenzen erscheinen sofort, ohne Neustart. Im Editor und auf der Karte schaltet der Knopf **Zusatzebene** sie ein und aus. Sie erscheinen erst, wenn du weit genug hineinzoomst. Wie weit, hängt vom Dienst ab, siehe Tabelle.
 
+![Links die Auswahl „Flurstücksgrenzen“, oben rechts der Knopf „Zusatzebene“](../assets/overview-de.png)
+
+*Beispielbild: Die Linien stammen von einem Beispieldienst, nicht vom Vermessungsamt.*
+
 ## Verfügbare Regionen
 
 Alle Dienste wurden anhand ihrer eigenen Dienstbeschreibung geprüft. Auf einer echten Karte gesehen wurden die Grenzen bisher für Baden-Württemberg.

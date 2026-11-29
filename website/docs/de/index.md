@@ -6,7 +6,7 @@ Zonen in Home Assistant sind Kreise. Ein langes Grundstück, ein Hof, der Garten
 
 ![Der Zonen-Editor](../assets/editor-de.png)
 
-*Die Bilder sind mit Beispieldaten und ohne Hintergrundkarte entstanden. In Home Assistant siehst du darunter die Straßenkarte oder das Satellitenbild.*
+*Die Bilder sind mit Beispieldaten und eingeschalteter Zusatzebene entstanden. Die Flurstückslinien stammen von einem Beispieldienst und zeigen keine echten Grundstücke. In Home Assistant siehst du darunter die Straßenkarte oder das Satellitenbild und die amtlichen Grenzen deiner Region.*
 
 ## Was Shape Zones kann
 
