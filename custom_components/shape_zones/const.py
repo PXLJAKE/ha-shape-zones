@@ -17,3 +17,8 @@ MIN_MAX_ACCURACY: Final = 10
 MAX_MAX_ACCURACY: Final = 1000
 
 TRACKER_DOMAINS: Final = ("person", "device_tracker")
+
+# Leaving a zone only counts once somebody is this far (metres) outside its
+# edge. This stops "in, out, in" flickering when standing at the fence.
+DEFAULT_TOLERANCE: Final = 10
+MAX_TOLERANCE: Final = 100

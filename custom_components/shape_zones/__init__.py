@@ -7,7 +7,11 @@ from dataclasses import dataclass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_MAX_ACCURACY, CONF_TRACKERS, DEFAULT_MAX_ACCURACY
+from . import websocket_api
+from .const import CONF_MAX_ACCURACY, CONF_TRACKERS, DEFAULT_MAX_ACCURACY, DOMAIN
+from .store import ZoneStore
+
+_WS_REGISTERED = f"{DOMAIN}_ws_registered"
 
 
 @dataclass(slots=True)
@@ -33,12 +37,23 @@ def settings_from_entry(entry: ConfigEntry) -> ShapeZonesSettings:
 async def async_setup_entry(hass: HomeAssistant, entry: ShapeZonesConfigEntry) -> bool:
     """Set up Shape Zones from a config entry."""
     entry.runtime_data = settings_from_entry(entry)
+
+    store = ZoneStore(hass)
+    await store.async_load()
+    hass.data[DOMAIN] = store
+
+    if not hass.data.get(_WS_REGISTERED):
+        websocket_api.async_register(hass)
+        hass.data[_WS_REGISTERED] = True
+
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ShapeZonesConfigEntry) -> bool:
     """Unload a config entry."""
+    if (store := hass.data.pop(DOMAIN, None)) is not None:
+        await store.async_flush()
     return True
 
 

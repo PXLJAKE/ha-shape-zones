@@ -1,0 +1,152 @@
+"""Tests for the editor's websocket commands."""
+
+from __future__ import annotations
+
+from homeassistant.core import HomeAssistant
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.typing import WebSocketGenerator
+
+from custom_components.shape_zones.const import CONF_TRACKERS, DOMAIN
+
+SQUARE = [[48.7, 9.1], [48.7, 9.102], [48.701, 9.102], [48.701, 9.1]]
+
+
+async def _setup(hass: HomeAssistant) -> MockConfigEntry:
+    entry = MockConfigEntry(domain=DOMAIN, data={CONF_TRACKERS: ["person.jake"]})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def test_crud(hass: HomeAssistant, hass_ws_client: WebSocketGenerator) -> None:
+    """The editor can create, list, change and delete zones."""
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/create", "name": " Grundstück ", "outer": SQUARE}
+    )
+    msg = await client.receive_json()
+    assert msg["success"]
+    zone = msg["result"]
+    assert zone["name"] == "Grundstück"
+    assert zone["tolerance"] == 10
+
+    await client.send_json_auto_id({"type": "shape_zones/zones/list"})
+    msg = await client.receive_json()
+    assert [z["id"] for z in msg["result"]] == [zone["id"]]
+
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/update", "zone_id": zone["id"], "color": "#ff9800"}
+    )
+    msg = await client.receive_json()
+    assert msg["result"]["color"] == "#ff9800"
+
+    await client.send_json_auto_id({"type": "shape_zones/zones/delete", "zone_id": zone["id"]})
+    msg = await client.receive_json()
+    assert msg["success"]
+
+    for command in ("update", "delete"):
+        await client.send_json_auto_id(
+            {"type": f"shape_zones/zones/{command}", "zone_id": zone["id"]}
+        )
+        msg = await client.receive_json()
+        assert msg["error"]["code"] == "not_found"
+
+
+async def test_invalid_shape_message(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator
+) -> None:
+    """A crossed shape returns a readable error the editor can show."""
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+    crossed = [SQUARE[0], SQUARE[2], SQUARE[1], SQUARE[3]]
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/create", "name": "X", "outer": crossed}
+    )
+    msg = await client.receive_json()
+    assert msg["error"]["code"] == "invalid_shape_self_intersecting"
+    assert "überkreuzen" in msg["error"]["message"]
+
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/create", "name": "X", "outer": SQUARE}
+    )
+    zone_id = (await client.receive_json())["result"]["id"]
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/update", "zone_id": zone_id, "outer": crossed}
+    )
+    msg = await client.receive_json()
+    assert msg["error"]["code"] == "invalid_shape_self_intersecting"
+
+
+async def test_schema_rejects_bad_input(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator
+) -> None:
+    """Bad colours, missing names or too few points never reach the store."""
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+    for payload in (
+        {"name": "X", "outer": SQUARE, "color": "red"},
+        {"outer": SQUARE},
+        {"name": "X", "outer": SQUARE[:2]},
+        {"name": "X", "outer": SQUARE, "tolerance": 500},
+    ):
+        await client.send_json_auto_id({"type": "shape_zones/zones/create", **payload})
+        msg = await client.receive_json()
+        assert msg["error"]["code"] == "invalid_format"
+
+
+async def test_only_admins_can_change(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, hass_read_only_access_token: str
+) -> None:
+    """Normal users may look at zones but not change them."""
+    await _setup(hass)
+    client = await hass_ws_client(hass, hass_read_only_access_token)
+    await client.send_json_auto_id({"type": "shape_zones/zones/list"})
+    assert (await client.receive_json())["success"]
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/create", "name": "X", "outer": SQUARE}
+    )
+    assert (await client.receive_json())["error"]["code"] == "unauthorized"
+
+
+async def test_not_loaded(hass: HomeAssistant, hass_ws_client: WebSocketGenerator) -> None:
+    """After unloading, commands answer with a clear error instead of crashing."""
+    entry = await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/create", "name": "X", "outer": SQUARE}
+    )
+    zone_id = (await client.receive_json())["result"]["id"]
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+    for payload in (
+        {"type": "shape_zones/zones/list"},
+        {"type": "shape_zones/zones/create", "name": "X", "outer": SQUARE},
+        {"type": "shape_zones/zones/update", "zone_id": zone_id},
+        {"type": "shape_zones/zones/delete", "zone_id": zone_id},
+    ):
+        await client.send_json_auto_id(payload)
+        assert (await client.receive_json())["error"]["code"] == "not_loaded"
+
+    # Setting up again must not register the commands twice.
+    assert await hass.config_entries.async_setup(entry.entry_id)
+
+
+async def test_zones_survive_reload(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator
+) -> None:
+    """Changing the options reloads the integration; a fresh zone must not be lost."""
+    entry = await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/create", "name": "Neu", "outer": SQUARE}
+    )
+    assert (await client.receive_json())["success"]
+
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    await client.send_json_auto_id({"type": "shape_zones/zones/list"})
+    assert [z["name"] for z in (await client.receive_json())["result"]] == ["Neu"]
