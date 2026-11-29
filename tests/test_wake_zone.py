@@ -137,3 +137,31 @@ async def test_collection_newer_home_assistant(hass: HomeAssistant) -> None:
     data = ZoneData()
     hass.data["zone"] = data
     assert wake_zone._collection(hass) is ZoneData.storage_collection
+
+
+async def test_deleting_the_entry_removes_everything(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator
+) -> None:
+    """Deleting Shape Zones deletes its zones and circles; adding it again starts empty."""
+    entry = await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/create", "name": "Garten", "outer": SQUARE}
+    )
+    assert (await client.receive_json())["success"]
+    await hass.async_block_till_done()
+    assert len(_wake_states(hass)) == 1
+
+    assert await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _wake_states(hass) == []
+
+    await _setup(hass)
+    await client.send_json_auto_id({"type": "shape_zones/zones/list"})
+    assert (await client.receive_json())["result"] == []
+
+
+async def test_delete_circle_without_zone_integration(hass: HomeAssistant) -> None:
+    """Nothing breaks when Home Assistant's zones are not loaded."""
+    zone = Zone(id="a", name="A", outer=SQUARE, wake_zone_id="x")
+    await wake_zone.async_delete(hass, zone)

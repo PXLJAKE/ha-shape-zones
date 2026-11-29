@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 – clean removal
+
+### Fixed
+
+- Deleting Shape Zones under Devices & services now also deletes its zones and the round wake-up zones it created. Before, the zones were kept and came back when Shape Zones was added again.
+
 ## 0.1.1 – fix for newer Home Assistant versions
 
 ### Fixed

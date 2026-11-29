@@ -35,4 +35,4 @@ Jetzt erscheint **Shape Zones** in der Seitenleiste. Den Editor sehen nur Admins
 1. **Einstellungen → Geräte & Dienste → Shape Zones → ⋮ → Löschen.**
 2. Shape Zones in HACS deinstallieren und Home Assistant neu starten.
 
-Runde Weck-Zonen, die Shape Zones angelegt hat, sind normale Home-Assistant-Zonen. Sie bleiben beim Entfernen erhalten und lassen sich unter **Einstellungen → Bereiche, Labels & Zonen → Zonen** löschen.
+Beim Löschen von Shape Zones werden auch alle gezeichneten Zonen und die runden Weck-Zonen gelöscht, die Shape Zones angelegt hat. Fügst du Shape Zones später wieder hinzu, beginnt es leer. Willst du die Zonen behalten, exportiere sie vorher (siehe [Import und Export](usage/editor.md#import-und-export)).
