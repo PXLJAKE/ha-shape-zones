@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -31,14 +32,18 @@ async def test_panel_registered_and_files_served(
     module_url = panel.config["_panel_custom"]["module_url"]
     assert "?v=" in module_url
 
+    card_urls = [u for u in hass.data[DATA_EXTRA_MODULE_URL].urls if "shape-zones-card" in u]
+    assert len(card_urls) == 1
+
     client = await hass_client()
-    for path in (module_url, "/shape_zones_static/leaflet/leaflet.js"):
+    for path in (module_url, card_urls[0], "/shape_zones_static/leaflet/leaflet.js"):
         response = await client.get(path)
         assert response.status == 200
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
     assert PANEL_URL not in hass.data["frontend_panels"]
+    assert not [u for u in hass.data[DATA_EXTRA_MODULE_URL].urls if "shape-zones-card" in u]
 
     # Loading again must not try to register the static files twice.
     assert await hass.config_entries.async_setup(entry.entry_id)
