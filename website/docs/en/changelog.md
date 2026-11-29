@@ -1,0 +1,18 @@
+# Changelog
+
+The authoritative list is [CHANGELOG.md](https://github.com/PXLJAKE/ha-shape-zones/blob/main/CHANGELOG.md) in the repository. Releases are published on the [releases page](https://github.com/PXLJAKE/ha-shape-zones/releases).
+
+## 0.1.0
+
+First stable version. It contains everything from the four preview versions:
+
+- Zone editor in the sidebar with street map and satellite image, corners to drag, add and delete.
+- Tolerance margin per zone, visible as a lighter band on the map.
+- Occupancy and people sensors per zone, a zone sensor per person with distance and a plain-language reason.
+- Events `shape_zones_enter` and `shape_zones_leave`.
+- Import from GeoJSON and KML, export as GeoJSON.
+- Dashboard card with visual editor.
+- Official parcel boundaries for twelve German states, Austria, Belgium and the Netherlands, or your own WMS layer.
+- Optional round wake-up zone for new zones.
+- The same street map as Home Assistant's own maps (Home Assistant 2026.10 or newer), dark in dark mode.
+- German and English.

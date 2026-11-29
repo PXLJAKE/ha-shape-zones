@@ -1,0 +1,19 @@
+# Einstellungen
+
+Die Einstellungen wählst du beim Einrichten. Ändern kannst du sie später unter **Einstellungen → Geräte & Dienste → Shape Zones → Konfigurieren**. Jede Option hat im Dialog einen Hilfetext.
+
+| Option | Standard | Wofür |
+|---|---|---|
+| Personen und Geräte | keine | Shape Zones prüft nur diese. Wähle wenn möglich Personen. |
+| Positionen ignorieren, die ungenauer sind als | 100 m | Handys melden eine Position plus Ungenauigkeit, z. B. „plus/minus 40 m“. Schlechtere Meldungen werden ignoriert, damit ein einzelner Ausreißer niemanden aus einer Zone wirft. Erlaubt: 10 bis 1000 m. |
+| Editor in der Seitenleiste anzeigen | an | Aus: Der Editor bleibt über den Link **Öffnen** bei den Shape-Zones-Geräten erreichbar. |
+| Runde Weck-Zone für neue Zonen anlegen | aus | Siehe [Handys und die Weck-Zone](wake-zone.md). |
+| Flurstücksgrenzen auf der Karte | keine | Nur unter **Konfigurieren**. Siehe [Flurstücksgrenzen](parcels.md). |
+
+## Später weitere Personen hinzufügen
+
+**Konfigurieren** öffnen und sie bei **Personen und Geräte** ergänzen. Zonen musst du dafür nicht neu zeichnen: Jede Zone gilt für alle in dieser Liste.
+
+## Einstellungen pro Zone
+
+Name, Farbe, Symbol und Toleranz-Rand gehören zur Zone selbst. Du änderst sie im [Editor](usage/editor.md).

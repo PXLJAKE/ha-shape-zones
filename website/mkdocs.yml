@@ -1,0 +1,108 @@
+site_name: Shape Zones
+site_description: Documentation for Shape Zones, the Home Assistant integration for zones of any shape.
+# Placeholder domain. build.sh removes it after the build, so every link starts
+# with /docs/shape-zones/ and the folder works on any domain.
+site_url: https://shape-zones.invalid/docs/shape-zones/
+# No repo_url on purpose: the theme would then ask the GitHub API for stars on
+# every visit. The site makes no requests to other servers (fonts are off too).
+docs_dir: docs
+site_dir: dist/shape-zones
+strict: true
+validation:
+  anchors: warn
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+
+theme:
+  name: material
+  logo: assets/icon.png
+  favicon: assets/icon.png
+  font: false
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: light blue
+      accent: orange
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: light blue
+      accent: orange
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+extra:
+  generator: false
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/PXLJAKE/ha-shape-zones
+      name: Shape Zones on GitHub
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+
+plugins:
+  - search
+  - i18n:
+      docs_structure: folder
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: de
+          name: Deutsch
+          build: true
+          site_description: Dokumentation zu Shape Zones, der Home-Assistant-Integration für Zonen in beliebiger Form.
+          nav_translations:
+            Home: Start
+            Installation: Installation
+            Configuration: Einstellungen
+            Usage: Nutzung
+            Drawing zones: Zonen zeichnen
+            Sensors and automations: Sensoren und Automationen
+            Dashboard card: Dashboard-Karte
+            Parcel boundaries: Flurstücksgrenzen
+            Phones and the wake-up zone: Handys und die Weck-Zone
+            Privacy and resources: Datenschutz und Ressourcen
+            FAQ: FAQ
+            Troubleshooting: Fehlersuche
+            Changelog: Changelog
+            Contributing: Mitmachen
+
+nav:
+  - Home: index.md
+  - Installation: installation.md
+  - Configuration: configuration.md
+  - Usage:
+      - Drawing zones: usage/editor.md
+      - Sensors and automations: usage/automations.md
+      - Dashboard card: usage/card.md
+  - Parcel boundaries: parcels.md
+  - Phones and the wake-up zone: wake-zone.md
+  - Privacy and resources: privacy.md
+  - FAQ: faq.md
+  - Troubleshooting: troubleshooting.md
+  - Changelog: changelog.md
+  - Contributing: contributing.md
