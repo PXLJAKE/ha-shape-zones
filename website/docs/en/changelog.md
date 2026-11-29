@@ -2,6 +2,10 @@
 
 The authoritative list is [CHANGELOG.md](https://github.com/PXLJAKE/ha-shape-zones/blob/main/CHANGELOG.md) in the repository. Releases are published on the [releases page](https://github.com/PXLJAKE/ha-shape-zones/releases).
 
+## 0.3.1
+
+- Safer wake-up circles: if a Home Assistant update changes the internal part they are created through, Shape Zones skips the circles and logs a warning instead of failing to save.
+
 ## 0.3.0
 
 - Shape Zones asks the phone for its position 30, 60 and 120 seconds after you get near a zone, so arriving is noticed quickly. Switch per zone, on by default.

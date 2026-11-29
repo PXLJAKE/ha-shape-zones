@@ -129,15 +129,116 @@ def test_circle_has_a_minimum_size() -> None:
     assert radius > 800
 
 
+class _Collection:
+    """Stand-in with the methods Shape Zones uses."""
+
+    async def async_create_item(self, fields):
+        return {"id": "x"}
+
+    async def async_update_item(self, item_id, fields):
+        return fields
+
+    async def async_delete_item(self, item_id):
+        return None
+
+
 async def test_collection_newer_home_assistant(hass: HomeAssistant) -> None:
     """Newer Home Assistant keeps the collection inside a ZoneData object."""
 
     class ZoneData:
-        storage_collection = object()
+        storage_collection = _Collection()
 
-    data = ZoneData()
-    hass.data["zone"] = data
+    hass.data["zone"] = ZoneData()
     assert wake_zone._collection(hass) is ZoneData.storage_collection
+
+
+async def test_unexpected_collection_is_ignored(hass: HomeAssistant) -> None:
+    """Something that does not look like the zone collection is not used."""
+    hass.data["zone"] = object()
+    assert wake_zone._collection(hass) is None
+
+
+class _Broken(_Collection):
+    """A collection whose methods changed in a future Home Assistant."""
+
+    async def async_create_item(self, fields):
+        raise TypeError("unexpected keyword")
+
+    async def async_update_item(self, item_id, fields):
+        raise TypeError("unexpected keyword")
+
+    async def async_delete_item(self, item_id):
+        raise TypeError("unexpected keyword")
+
+
+async def test_saving_works_without_zone_storage(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, caplog
+) -> None:
+    """Create, change and delete still work when the zone storage is gone."""
+    await _setup(hass)
+    hass.data.pop("zone")
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/create", "name": "Garten", "outer": SQUARE}
+    )
+    msg = await client.receive_json()
+    assert msg["success"]
+    assert msg["result"]["wake_zone_ids"] == []
+    assert "Could not create the round wake-up zones of Garten" in caplog.text
+
+    zone = Zone(id="a", name="A", outer=SQUARE, wake_zone_ids=["x"])
+    store = hass.config_entries.async_entries(DOMAIN)[0].runtime_data.store
+    await wake_zone.async_update(hass, store, zone)
+    assert "Could not update" in caplog.text
+    await wake_zone.async_delete(hass, zone)
+    assert "Could not delete" in caplog.text
+
+
+async def test_saving_works_when_zone_storage_changed(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, caplog
+) -> None:
+    """A collection that raises unexpected errors never breaks the save."""
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/create", "name": "Garten", "outer": SQUARE}
+    )
+    zone = (await client.receive_json())["result"]
+    assert len(zone["wake_zone_ids"]) == 1
+
+    hass.data["zone"] = _Broken()
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/update", "zone_id": zone["id"], "outer": BIG}
+    )
+    assert (await client.receive_json())["success"]
+    assert "Could not update" in caplog.text
+
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/create", "name": "Hof", "outer": BIG}
+    )
+    msg = await client.receive_json()
+    assert msg["success"]
+    assert msg["result"]["wake_zone_ids"] == []
+
+    await client.send_json_auto_id({"type": "shape_zones/zones/delete", "zone_id": zone["id"]})
+    assert (await client.receive_json())["success"]
+    assert "Could not delete" in caplog.text
+
+
+async def test_surplus_circle_fails_to_go(hass: HomeAssistant, caplog) -> None:
+    """An error while removing a surplus circle is logged, not raised."""
+    await _setup(hass)
+
+    class _NoDelete(_Collection):
+        async def async_delete_item(self, item_id):
+            raise TypeError("unexpected keyword")
+
+    hass.data["zone"] = _NoDelete()
+    store = hass.config_entries.async_entries(DOMAIN)[0].runtime_data.store
+    zone = store.async_create(name="Garten", outer=SQUARE)
+    zone = store.async_update(zone.id, wake_zone_ids=["a", "b"])
+    await wake_zone.async_update(hass, store, zone)
+    assert "Could not update" in caplog.text
 
 
 async def test_deleting_the_entry_removes_everything(

@@ -13,6 +13,13 @@ up nearer to the zone and notices leaving it sooner.
 No circle is created where an existing zone (for example "Home") already
 covers it, because the phone already wakes up there, and an extra smaller
 zone would change what the person's state shows.
+
+Home Assistant has no public Python API for creating zones. The circles are
+therefore created through the zone integration's own storage collection,
+which is an internal part of Home Assistant and has already changed between
+releases. Every access is guarded: if the collection is missing or behaves
+differently, the circles are skipped with a warning in the log, and saving
+the shape zone itself always works.
 """
 
 from __future__ import annotations
@@ -149,15 +156,39 @@ def _fields(zone: Zone, circle: Circle, number: int, total: int) -> dict[str, ob
     }
 
 
+_COLLECTION_METHODS = ("async_create_item", "async_update_item", "async_delete_item")
+
+
 def _collection(hass: HomeAssistant) -> Any:
-    """The storage collection of Home Assistant's zones.
+    """The storage collection of Home Assistant's zones, or None.
 
     Home Assistant keeps it under ``hass.data["zone"]``: directly up to
     2026.x, inside a ``ZoneData`` object (``.storage_collection``) in newer
-    versions. The constant names changed too, so neither is imported.
+    versions. The constant names changed too, so neither is imported. This
+    is not a public API: if it is missing or looks different, None is
+    returned and the circles are skipped.
     """
     data = hass.data.get(ZONE_DOMAIN)
-    return getattr(data, "storage_collection", data)
+    collection = getattr(data, "storage_collection", data)
+    if collection is None or not all(
+        callable(getattr(collection, name, None)) for name in _COLLECTION_METHODS
+    ):
+        return None
+    return collection
+
+
+def _skip(zone: Zone, what: str, err: Exception | None = None) -> None:
+    """Log why the circles of a zone were left alone."""
+    reason = f"{type(err).__name__}: {err}" if err else "zone storage not found"
+    _LOGGER.warning(
+        "Could not %s the round wake-up zones of %s (%s). The shape zone itself is saved. "
+        "The wake-up zones use an internal part of Home Assistant that may have changed "
+        "in this version; please report it at "
+        "https://github.com/PXLJAKE/ha-shape-zones/issues",
+        what,
+        zone.name,
+        reason,
+    )
 
 
 def _wanted(hass: HomeAssistant, zone: Zone, own: set[str]) -> list[dict[str, object]]:
@@ -185,8 +216,15 @@ def _own_entities(hass: HomeAssistant, zone: Zone) -> set[str]:
 
 async def async_create(hass: HomeAssistant, store: ZoneStore, zone: Zone) -> None:
     """Create the circles for a new zone, leaving out covered ones."""
-    collection = _collection(hass)
-    ids = [(await collection.async_create_item(f))["id"] for f in _wanted(hass, zone, set())]
+    if (collection := _collection(hass)) is None:
+        _skip(zone, "create")
+        return
+    ids: list[str] = []
+    try:
+        for fields in _wanted(hass, zone, set()):
+            ids.append((await collection.async_create_item(fields))["id"])
+    except Exception as err:  # internal API: never break the save
+        _skip(zone, "create", err)
     if ids:
         store.async_update(zone.id, wake_zone_ids=ids)
 
@@ -195,7 +233,9 @@ async def async_update(hass: HomeAssistant, store: ZoneStore, zone: Zone) -> Non
     """Move, resize, add or remove circles after the shape changed."""
     if not zone.wake_zone_ids:
         return
-    collection = _collection(hass)
+    if (collection := _collection(hass)) is None:
+        _skip(zone, "update")
+        return
     wanted = _wanted(hass, zone, _own_entities(hass, zone))
     ids = list(zone.wake_zone_ids)
     try:
@@ -207,11 +247,17 @@ async def async_update(hass: HomeAssistant, store: ZoneStore, zone: Zone) -> Non
         await async_delete(hass, zone)
         store.async_update(zone.id, wake_zone_ids=[])
         return
-    for item_id in ids[len(wanted) :]:
-        await _delete_item(collection, item_id, zone)
-    ids = ids[: len(wanted)]
-    for fields in wanted[len(ids) :]:
-        ids.append((await collection.async_create_item(fields))["id"])
+    except Exception as err:  # internal API: never break the save
+        _skip(zone, "update", err)
+        return
+    try:
+        for item_id in ids[len(wanted) :]:
+            await _delete_item(collection, item_id, zone)
+        ids = ids[: len(wanted)]
+        for fields in wanted[len(ids) :]:
+            ids.append((await collection.async_create_item(fields))["id"])
+    except Exception as err:  # internal API: never break the save
+        _skip(zone, "update", err)
     if ids != zone.wake_zone_ids:
         store.async_update(zone.id, wake_zone_ids=ids)
 
@@ -228,9 +274,13 @@ async def async_delete(hass: HomeAssistant, zone: Zone) -> None:
     if not zone.wake_zone_ids:
         return
     if (collection := _collection(hass)) is None:
+        _skip(zone, "delete")
         return
-    for item_id in zone.wake_zone_ids:
-        await _delete_item(collection, item_id, zone)
+    try:
+        for item_id in zone.wake_zone_ids:
+            await _delete_item(collection, item_id, zone)
+    except Exception as err:  # internal API: never break the delete
+        _skip(zone, "delete", err)
 
 
 def current_circles(hass: HomeAssistant, zone: Zone) -> list[list[float]]:

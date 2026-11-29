@@ -64,7 +64,7 @@ Später änderbar unter **Einstellungen → Geräte & Dienste → Shape Zones �
 | Personen und Geräte | – | Shape Zones prüft nur diese. Wenn möglich Personen wählen. |
 | Positionen ignorieren, die ungenauer sind als | 100 m | Ein einzelner ungenauer Ausreißer wirft niemanden aus einer Zone. |
 | Editor in der Seitenleiste anzeigen | an | Aus: Editor über „Öffnen“ bei den Shape-Zones-Geräten. |
-| Runde Weck-Zonen für neue Zonen anlegen | aus | Siehe oben. |
+| Runde Weck-Zonen für neue Zonen anlegen | aus | Siehe oben. Hinweis: Home Assistant hat keine offizielle Schnittstelle, über die Erweiterungen Zonen anlegen können. Diese Option nutzt deshalb einen internen Teil der Zonen-Integration, der sich mit einem Home-Assistant-Update ändern kann. Passiert das, werden die Kreise übersprungen und im Log steht eine Warnung. Deine gezeichneten Zonen funktionieren weiter. |
 
 Die Flurstücksgrenzen wählst du direkt im Editor, links unter der Zonenliste.
 
@@ -128,7 +128,7 @@ Or by hand: HACS → **⋮ → Custom repositories** → add `https://github.com
 | People and devices | – | Shape Zones only checks these. Choose people where you can. |
 | Ignore positions less accurate than | 100 m | A single inaccurate fix does not throw anybody out of a zone. |
 | Show the editor in the sidebar | on | When off, open the editor with "Open" on the Shape Zones devices. |
-| Create round wake-up zones for new zones | off | See above. |
+| Create round wake-up zones for new zones | off | See above. Note: Home Assistant has no official interface for add-ons to create zones. This option therefore uses an internal part of the zone integration, which can change with a Home Assistant update. If that happens, the circles are skipped with a warning in the log. Your drawn zones keep working. |
 
 The parcel boundaries are chosen directly in the editor, on the left below the list of zones.
 

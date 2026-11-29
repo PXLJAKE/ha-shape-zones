@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.1 – safer wake-up circles
+
+### Fixed
+
+- The round wake-up zones use an internal part of Home Assistant's zone integration (there is no public API for creating zones). If it is missing or behaves differently after a Home Assistant update, Shape Zones now skips the circles and logs a warning when creating, changing or deleting a zone, instead of failing to save it. Thanks to @frenck for the review.
+
+### Documentation
+
+- README and the page "How Shape Zones knows where you are" explain that the wake-up option relies on Home Assistant internals.
+
 ## 0.3.0 – faster arrival
 
 First stable version with the changes from 0.3.0-beta.1 and 0.3.0-beta.2 below: asking the phone for its position on arrival, the action "Ask for the position now", up to three wake-up circles per zone, dashed rings in the editor, and the new page "How Shape Zones knows where you are". Tested on a real iPhone: the fresh position arrives within seconds.

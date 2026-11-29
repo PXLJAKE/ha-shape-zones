@@ -98,6 +98,12 @@ actions:
 
 That is why Shape Zones creates at most three circles per zone.
 
+## What if Home Assistant changes its zones?
+
+Home Assistant has no official interface for an add-on to create zones. Shape Zones therefore creates the wake-up circles through an internal part of the zone integration. It has changed between Home Assistant versions before and may change again.
+
+Shape Zones checks this every time it creates, changes or deletes a circle. If something does not fit, it simply leaves the circles out and writes a warning to the log. Your drawn zone is still saved and keeps working; only the phone is not woken up near it. Please report the warning as an [issue](https://github.com/PXLJAKE/ha-shape-zones/issues) so it can be adapted.
+
 ## Can I delete the circle?
 
 Yes, they are normal zones. If you delete one of a zone's circles, Shape Zones removes the others at the next change of that zone and creates no new ones for it. Your zone keeps working; the phone may just report less often there.
