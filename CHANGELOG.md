@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1 – real screenshots
+
+### Documentation
+
+- README and documentation website now show only real screenshots from Home Assistant: editor, street map and satellite image with the Hamburg parcel boundaries, phone and dashboard card.
+- Hamburg parcel boundaries checked on a real map.
+
+No change to the integration itself.
+
 ## 0.2.0 – parcel map chosen in the editor
 
 ### Changed

@@ -2,6 +2,10 @@
 
 Maßgeblich ist [CHANGELOG.md](https://github.com/PXLJAKE/ha-shape-zones/blob/main/CHANGELOG.md) im Repository (auf Englisch). Die Versionen stehen auf der [Release-Seite](https://github.com/PXLJAKE/ha-shape-zones/releases).
 
+## 0.2.1
+
+- Echte Screenshots aus Home Assistant im README und auf dieser Website. Flurstücksgrenzen Hamburg auf einer echten Karte geprüft. An der Integration selbst ändert sich nichts.
+
 ## 0.2.0
 
 - Die Flurstücksgrenzen wählst du jetzt im Editor, links unter den Zonen, und sie erscheinen sofort. Im Konfigurieren-Dialog sind sie nicht mehr.
