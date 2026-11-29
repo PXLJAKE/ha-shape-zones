@@ -5,12 +5,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
 from . import websocket_api
 from .const import CONF_MAX_ACCURACY, CONF_TRACKERS, DEFAULT_MAX_ACCURACY, DOMAIN
 from .store import ZoneStore
+from .tracker import ZoneTracker
 
+PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
 _WS_REGISTERED = f"{DOMAIN}_ws_registered"
 
 
@@ -22,7 +25,16 @@ class ShapeZonesSettings:
     max_accuracy: int
 
 
-type ShapeZonesConfigEntry = ConfigEntry[ShapeZonesSettings]
+@dataclass(slots=True)
+class ShapeZonesData:
+    """Everything a running Shape Zones entry needs."""
+
+    settings: ShapeZonesSettings
+    store: ZoneStore
+    tracker: ZoneTracker
+
+
+type ShapeZonesConfigEntry = ConfigEntry[ShapeZonesData]
 
 
 def settings_from_entry(entry: ConfigEntry) -> ShapeZonesSettings:
@@ -36,25 +48,31 @@ def settings_from_entry(entry: ConfigEntry) -> ShapeZonesSettings:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ShapeZonesConfigEntry) -> bool:
     """Set up Shape Zones from a config entry."""
-    entry.runtime_data = settings_from_entry(entry)
-
+    settings = settings_from_entry(entry)
     store = ZoneStore(hass)
     await store.async_load()
     hass.data[DOMAIN] = store
+
+    tracker = ZoneTracker(hass, store, settings.trackers, settings.max_accuracy)
+    entry.runtime_data = ShapeZonesData(settings, store, tracker)
 
     if not hass.data.get(_WS_REGISTERED):
         websocket_api.async_register(hass)
         hass.data[_WS_REGISTERED] = True
 
+    tracker.async_start()
+    entry.async_on_unload(tracker.async_stop)
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ShapeZonesConfigEntry) -> bool:
     """Unload a config entry."""
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if (store := hass.data.pop(DOMAIN, None)) is not None:
         await store.async_flush()
-    return True
+    return unloaded
 
 
 async def _async_update_listener(hass: HomeAssistant, entry: ShapeZonesConfigEntry) -> None:
