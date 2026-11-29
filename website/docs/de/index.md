@@ -6,7 +6,7 @@ Zonen in Home Assistant sind Kreise. Ein langes Grundstück, ein Hof, der Garten
 
 ![Der Zonen-Editor](../assets/editor-de.png)
 
-*Die Bilder sind mit Beispieldaten und eingeschalteter Zusatzebene entstanden. Die Flurstückslinien stammen von einem Beispieldienst und zeigen keine echten Grundstücke. In Home Assistant siehst du darunter die Straßenkarte oder das Satellitenbild und die amtlichen Grenzen deiner Region.*
+*Echte Bilder aus Home Assistant mit zwei Beispielzonen in Hamburg-Eppendorf und den amtlichen Flurstücksgrenzen (Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung, dl-de/by-2-0).*
 
 ## Was Shape Zones kann
 
@@ -25,7 +25,7 @@ Deutsch und Englisch, automatisch passend zur Sprache deines Home Assistant.
 
 Shape Zones fragt nichts regelmäßig ab. Es rechnet nur, wenn Home Assistant eine neue Position einer ausgewählten Person oder eines Geräts meldet oder du eine Zone änderst. Es gibt keine zusätzlichen Python-Pakete. Ein Raspberry Pi reicht. Mehr dazu unter [Datenschutz und Ressourcen](privacy.md).
 
-![Auf dem Handy im dunklen Modus](../assets/phone-dark-de.png){ width="300" }
+![Auf dem Handy](../assets/phone-de.png){ width="300" }
 
 ## Nächste Schritte
 

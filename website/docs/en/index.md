@@ -6,7 +6,7 @@ Home Assistant zones are circles. A long plot of land, a farm, a garden behind t
 
 ![The zone editor](../assets/editor-en.png)
 
-*The screenshots were made with demo data and the overlay switched on. The parcel lines come from a demo service and do not show real parcels. In Home Assistant you see the street map or the satellite image and the official boundaries of your region underneath.*
+*Real screenshots from Home Assistant with two example zones in Hamburg-Eppendorf and the official parcel boundaries (Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung, dl-de/by-2-0).*
 
 ## What you get
 

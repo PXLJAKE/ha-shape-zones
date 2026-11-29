@@ -9,13 +9,13 @@ Damit du dein Grundstück genau nachzeichnen kannst, blendet Shape Zones auf Wun
 
 Die Grenzen erscheinen sofort, ohne Neustart. Im Editor und auf der Karte schaltet der Knopf **Zusatzebene** sie ein und aus. Sie erscheinen erst, wenn du weit genug hineinzoomst. Wie weit, hängt vom Dienst ab, siehe Tabelle.
 
-![Echte Flurstücksgrenzen in Hamburg auf der Straßenkarte](../assets/parcels-hamburg-karte.jpg)
+![Echte Flurstücksgrenzen in Hamburg auf der Straßenkarte](../assets/overview-de.png)
 
-![Dieselbe Stelle auf dem Satellitenbild](../assets/parcels-hamburg-satellit.jpg)
+![Dieselbe Stelle auf dem Satellitenbild](../assets/satellite-de.png)
 
-![Auf dem Handy](../assets/parcels-hamburg-handy.png){ width="300" }
+![Auf dem Handy](../assets/phone-de.png){ width="300" }
 
-*Echte Bilder aus Home Assistant: Hamburg-Eppendorf mit den amtlichen Flurstücksgrenzen (Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung, dl-de/by-2-0).*
+*Echte Bilder aus Home Assistant mit zwei Beispielzonen in Hamburg-Eppendorf und den amtlichen Flurstücksgrenzen (Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung, dl-de/by-2-0).*
 
 ## Verfügbare Regionen
 
