@@ -80,11 +80,21 @@ const TEXT = {
   },
 };
 
+// Base map. Home Assistant 2026.10+ serves OpenStreetMap tiles through its own
+// proxy (/api/map_tiles), the same tiles its own maps use. It needs a short-lived
+// token, which is fetched over the WebSocket and renewed before it expires.
+// Older versions fall back to the tiles Home Assistant itself used before.
+const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const TILES = {
   map: {
-    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    url: "/api/map_tiles/raster/{z}/{x}/{y}.png?token={token}",
+    attribution: OSM_ATTRIBUTION,
+    maxZoom: 20,
+    maxNativeZoom: 19,
+  },
+  legacy: {
+    url: "https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png",
+    attribution: `${OSM_ATTRIBUTION}, &copy; <a href="https://carto.com/attributions">CARTO</a>`,
     maxZoom: 20,
   },
   satellite: {
@@ -94,6 +104,39 @@ const TILES = {
     maxNativeZoom: 19,
   },
 };
+const TOKEN_REFRESH_MS = 20 * 60 * 1000;
+let tilesToken = null;
+function mapTilesToken(hass, force = false) {
+  if (force || !tilesToken || Date.now() - tilesToken.time > TOKEN_REFRESH_MS) {
+    tilesToken = {
+      time: Date.now(),
+      promise: hass.callWS({ type: "map_tiles/access_token" }).then((r) => r.token).catch(() => null),
+    };
+  }
+  return tilesToken.promise;
+}
+async function addBaseLayer(L, map, hass, name) {
+  if (name === "satellite") return L.tileLayer(TILES.satellite.url, TILES.satellite).addTo(map);
+  const token = await mapTilesToken(hass);
+  if (!token) return L.tileLayer(TILES.legacy.url, TILES.legacy).addTo(map);
+  const layer = L.tileLayer(TILES.map.url, { ...TILES.map, token }).addTo(map);
+  // Leaflet reads options.token for every new tile, so a fresh token needs no redraw.
+  const renew = async (force) => {
+    const fresh = await mapTilesToken(hass, force);
+    const changed = fresh && fresh !== layer.options.token;
+    if (changed) layer.options.token = fresh;
+    return changed;
+  };
+  const timer = setInterval(() => renew(false), TOKEN_REFRESH_MS);
+  let lastError = 0;
+  layer.on("tileerror", async () => {
+    if (Date.now() - lastError < 30000) return;
+    lastError = Date.now();
+    if (await renew(true)) layer.redraw();
+  });
+  layer.on("remove", () => clearInterval(timer));
+  return layer;
+}
 
 const COLORS = ["#03a9f4", "#4caf50", "#ff9800", "#9c27b0", "#e91e63", "#009688"];
 
@@ -138,7 +181,10 @@ class ShapeZonesPanel extends HTMLElement {
     const first = !this._hass;
     this._hass = hass;
     if (first) this._start();
-    else this._updatePeople();
+    else {
+      this._updatePeople();
+      this._applyDark();
+    }
   }
 
   set panel(panel) {
@@ -184,7 +230,7 @@ class ShapeZonesPanel extends HTMLElement {
         h4 { margin: 16px 0 4px; font-weight: 500; }
         ul.help { padding-left: 18px; }
         :host { display: block; height: 100%; color: var(--primary-text-color); font-family: var(--ha-font-family-body, Roboto, sans-serif); }
-        .root { display: flex; flex-direction: column; height: 100%; background: var(--primary-background-color); }
+        .root { display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: var(--primary-background-color); }
         header { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px; background: var(--app-header-background-color, var(--primary-color)); color: var(--app-header-text-color, #fff); font-size: 20px; flex: none; }
         header button.menu { display: none; }
         .narrow header button.menu { display: inline-flex; }
@@ -193,6 +239,8 @@ class ShapeZonesPanel extends HTMLElement {
         aside { width: 320px; flex: none; overflow: auto; padding: 12px; box-sizing: border-box; background: var(--card-background-color, #fff); border-right: 1px solid var(--divider-color, #e0e0e0); }
         .narrow aside { width: 100%; max-height: 45%; border-right: 0; border-top: 1px solid var(--divider-color, #e0e0e0); }
         #map { flex: 1; min-height: 240px; z-index: 0; }
+        #map.dark { background: #1c1c1c; }
+        #map.dark .leaflet-tile-pane .leaflet-tile { filter: invert(0.9) hue-rotate(170deg) brightness(1.5) contrast(1.2) saturate(0.3); }
         button { font: inherit; border: 0; border-radius: 10px; padding: 9px 14px; cursor: pointer; background: var(--secondary-background-color, #eee); color: var(--primary-text-color); }
         button.primary { background: var(--primary-color); color: var(--text-primary-color, #fff); }
         button.danger { background: var(--error-color, #db4437); color: #fff; }
@@ -262,13 +310,26 @@ class ShapeZonesPanel extends HTMLElement {
     this._updatePeople();
   }
 
-  _setLayer(name) {
+  async _setLayer(name) {
     this._layerName = name;
     if (!this._map) return;
+    const request = (this._layerRequest = (this._layerRequest || 0) + 1);
+    const layer = await addBaseLayer(this.L, this._map, this._hass, name);
+    if (request !== this._layerRequest) {
+      layer.remove(); // the user switched again while this one was loading
+      return;
+    }
     if (this._tiles) this._tiles.remove();
-    const cfg = TILES[name];
-    this._tiles = this.L.tileLayer(cfg.url, cfg).addTo(this._map);
+    this._tiles = layer;
+    this._applyDark();
     this.shadowRoot.querySelectorAll(".layers button").forEach((b) => b.classList.toggle("active", b.dataset.layer === name));
+  }
+
+  // Like Home Assistant's own maps: in dark mode the street map is inverted.
+  _applyDark() {
+    const el = this.shadowRoot.getElementById("map");
+    const dark = Boolean(this._hass && this._hass.themes && this._hass.themes.darkMode);
+    if (el) el.classList.toggle("dark", dark && this._layerName === "map");
   }
 
   async _loadZones() {

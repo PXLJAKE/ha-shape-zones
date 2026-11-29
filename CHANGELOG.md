@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0-beta.2 – fixes from the first test (pre-release)
+
+### Fixed
+
+- The street map showed "API KEY REQUIRED". Shape Zones now uses the same map tiles as Home Assistant's own maps (Home Assistant 2026.10 or newer). Older versions keep the previous map.
+- In dark mode the street map is now dark, like Home Assistant's own maps.
+- The editor map filled only a thin strip at the top of the page.
+- The "Shape Zones" device showed model "unknown" and no logo. It now has a model, and Home Assistant 2026.3 or newer shows the Shape Zones icon.
+
 ## 0.1.0-beta.1 – first preview (pre-release)
 
 First version for testing. Not yet in the HACS default list; add the repository as a custom repository in HACS.
