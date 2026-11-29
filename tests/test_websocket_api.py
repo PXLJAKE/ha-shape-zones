@@ -150,3 +150,41 @@ async def test_zones_survive_reload(
 
     await client.send_json_auto_id({"type": "shape_zones/zones/list"})
     assert [z["name"] for z in (await client.receive_json())["result"]] == ["Neu"]
+
+
+async def test_import_preview_and_export(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator
+) -> None:
+    """The editor can preview a file and export all zones."""
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+    geojson = (
+        '{"type":"Polygon","coordinates":[[[9.1,48.7],[9.102,48.7],[9.102,48.701],[9.1,48.7]]]}'
+    )
+    await client.send_json_auto_id({"type": "shape_zones/zones/import_preview", "content": geojson})
+    msg = await client.receive_json()
+    assert msg["success"]
+    assert len(msg["result"]["zones"]) == 1
+    assert hass.data[DOMAIN].zones == []  # preview only, nothing saved
+
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/import_preview", "content": "kaputt"}
+    )
+    assert (await client.receive_json())["error"]["code"] == "invalid_file"
+
+    await client.send_json_auto_id(
+        {"type": "shape_zones/zones/create", "name": "Hof", "outer": SQUARE}
+    )
+    await client.receive_json()
+    await client.send_json_auto_id({"type": "shape_zones/zones/export"})
+    result = (await client.receive_json())["result"]
+    assert result["features"][0]["properties"]["name"] == "Hof"
+
+
+async def test_export_not_loaded(hass: HomeAssistant, hass_ws_client: WebSocketGenerator) -> None:
+    """Export answers clearly when the integration is not loaded."""
+    entry = await _setup(hass)
+    client = await hass_ws_client(hass)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await client.send_json_auto_id({"type": "shape_zones/zones/export"})
+    assert (await client.receive_json())["error"]["code"] == "not_loaded"

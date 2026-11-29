@@ -34,6 +34,13 @@ const TEXT = {
     deleted: "Zone gelöscht.",
     inside: "drin",
     edit: "Bearbeiten",
+    import: "Importieren",
+    export: "Exportieren",
+    importHelp: "GeoJSON- oder KML-Datei, z. B. aus Google My Maps oder Google Earth. Gespeichert wird erst nach „Alle übernehmen“.",
+    importFound: "Gefundene Flächen",
+    importSkipped: "Übersprungen",
+    importAll: "Alle übernehmen",
+    imported: "Zonen importiert.",
   },
   en: {
     title: "Shape Zones",
@@ -63,6 +70,13 @@ const TEXT = {
     deleted: "Zone deleted.",
     inside: "inside",
     edit: "Edit",
+    import: "Import",
+    export: "Export",
+    importHelp: "GeoJSON or KML file, e.g. from Google My Maps or Google Earth. Nothing is saved until “Add all”.",
+    importFound: "Areas found",
+    importSkipped: "Skipped",
+    importAll: "Add all",
+    imported: "Zones imported.",
   },
 };
 
@@ -167,6 +181,8 @@ class ShapeZonesPanel extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <link rel="stylesheet" href="${staticUrl}/leaflet/leaflet.css?v=${version}">
       <style>
+        h4 { margin: 16px 0 4px; font-weight: 500; }
+        ul.help { padding-left: 18px; }
         :host { display: block; height: 100%; color: var(--primary-text-color); font-family: var(--ha-font-family-body, Roboto, sans-serif); }
         .root { display: flex; flex-direction: column; height: 100%; background: var(--primary-background-color); }
         header { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px; background: var(--app-header-background-color, var(--primary-color)); color: var(--app-header-text-color, #fff); font-size: 20px; flex: none; }
@@ -337,6 +353,7 @@ class ShapeZonesPanel extends HTMLElement {
   _cancel() {
     this._mode = "view";
     this._draft = null;
+    this._import = null;
     this._editLayer.clearLayers();
     this._drawZones();
     this._renderAside();
@@ -492,6 +509,70 @@ class ShapeZonesPanel extends HTMLElement {
     this._renderAside();
   }
 
+  /* ---------- import / export ---------- */
+
+  async _readImport(fileObj) {
+    let content;
+    try {
+      content = await fileObj.text();
+      this._import = await this._hass.callWS({ type: "shape_zones/zones/import_preview", content, filename: fileObj.name });
+    } catch (err) {
+      this._showMessage(err.message || String(err), true);
+      return;
+    }
+    this._mode = "import";
+    this._message = null;
+    const L = this.L;
+    this._editLayer.clearLayers();
+    for (const z of this._import.zones) {
+      L.polygon([z.outer, ...z.holes], { color: "#ff9800", weight: 3, dashArray: "6 6", fillOpacity: 0.2 })
+        .bindTooltip(escapeHtml(z.name), { sticky: true })
+        .addTo(this._editLayer);
+    }
+    const pts = this._import.zones.flatMap((z) => z.outer);
+    if (pts.length) this._map.fitBounds(pts, { padding: [30, 30], maxZoom: 19 });
+    this._renderAside();
+  }
+
+  async _acceptImport() {
+    const errors = [];
+    let i = this._zones.length;
+    for (const z of this._import.zones) {
+      try {
+        await this._hass.callWS({
+          type: "shape_zones/zones/create",
+          name: z.name, outer: z.outer, holes: z.holes,
+          color: COLORS[i++ % COLORS.length],
+        });
+      } catch (err) {
+        errors.push(`${z.name}: ${err.message || err}`);
+      }
+    }
+    this._mode = "view";
+    this._import = null;
+    this._editLayer.clearLayers();
+    this._message = errors.length ? { text: errors.join(" · "), error: true } : { text: this._t.imported, error: false };
+    await this._loadZones();
+    this._fitAll();
+  }
+
+  async _export() {
+    try {
+      const data = await this._hass.callWS({ type: "shape_zones/zones/export" });
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/geo+json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "shape-zones.geojson";
+      this.shadowRoot.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      this._showMessage(err.message || String(err), true);
+    }
+  }
+
   /* ---------- side panel ---------- */
 
   _renderAside() {
@@ -505,13 +586,36 @@ class ShapeZonesPanel extends HTMLElement {
               <div><div>${escapeHtml(z.name)}</div><div class="meta">${formatArea(z.area_m2)} · ${z.outer.length} ${escapeHtml(t.corners)}</div></div>
             </div>`).join("")
         : `<p class="help">${escapeHtml(t.noZones)}</p>`;
-      this._aside.innerHTML = `${msg}<div class="row"><button class="primary" data-act="new">＋ ${escapeHtml(t.newZone)}</button></div>${list}`;
-      this._aside.querySelector("[data-act=new]").addEventListener("click", () => this._startDraw());
+      this._aside.innerHTML = `${msg}<div class="row">
+          <button class="primary" data-act="new">＋ ${escapeHtml(t.newZone)}</button>
+          <button data-act="import">${escapeHtml(t.import)}</button>
+          ${this._zones.length ? `<button data-act="export">${escapeHtml(t.export)}</button>` : ""}
+          <input type="file" accept=".geojson,.json,.kml,application/geo+json,application/vnd.google-earth.kml+xml" hidden>
+        </div>${list}`;
+      const file = this._aside.querySelector("input[type=file]");
+      file.addEventListener("change", () => file.files[0] && this._readImport(file.files[0]));
+      this._bind({ new: () => this._startDraw(), import: () => file.click(), export: () => this._export() });
       this._aside.querySelectorAll(".zone").forEach((el) => {
         const open = () => this._startEdit(this._zones.find((z) => z.id === el.dataset.id));
         el.addEventListener("click", open);
         el.addEventListener("keydown", (ev) => { if (ev.key === "Enter") open(); });
       });
+      return;
+    }
+
+    if (this._mode === "import") {
+      const imp = this._import;
+      const found = imp.zones.map((z) => `<div class="zone"><span class="dot" style="background:#ff9800"></span><div><div>${escapeHtml(z.name)}</div><div class="meta">${formatArea(z.area_m2)} · ${z.outer.length} ${escapeHtml(t.corners)}</div></div></div>`).join("");
+      const skipped = imp.skipped.map((z) => `<li><b>${escapeHtml(z.name)}</b>: ${escapeHtml(z.reason)}</li>`).join("");
+      this._aside.innerHTML = `${msg}
+        <p class="help">${escapeHtml(t.importHelp)}</p>
+        <div class="row">
+          <button class="primary" data-act="accept" ${imp.zones.length ? "" : "disabled"}>${escapeHtml(t.importAll)} (${imp.zones.length})</button>
+          <button data-act="cancel">${escapeHtml(t.cancel)}</button>
+        </div>
+        ${imp.zones.length ? `<h4>${escapeHtml(t.importFound)}</h4>${found}` : ""}
+        ${imp.skipped.length ? `<h4>${escapeHtml(t.importSkipped)}</h4><ul class="help">${skipped}</ul>` : ""}`;
+      this._bind({ accept: () => this._acceptImport(), cancel: () => this._cancel() });
       return;
     }
 
