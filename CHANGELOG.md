@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 – faster arrival
+
+First stable version with the changes from 0.3.0-beta.1 and 0.3.0-beta.2 below: asking the phone for its position on arrival, the action "Ask for the position now", up to three wake-up circles per zone, dashed rings in the editor, and the new page "How Shape Zones knows where you are". Tested on a real iPhone: the fresh position arrives within seconds.
+
 ## 0.3.0-beta.2 – small fix
 
 ### Fixed
