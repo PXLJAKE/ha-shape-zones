@@ -33,6 +33,8 @@ Zonen in Home Assistant sind Kreise. Ein langes Grundstück, ein Hof, der Garten
 
 <img src="docs/phone-de.png" width="260" alt="Auf dem Handy"> <img src="docs/card-de.png" width="320" alt="Dashboard-Karte">
 
+![Weck-Kreise: drei für die lange Zone, einer für die kompakte](docs/wake-circles-de.png)
+
 ## Sparsam und sicher (auch auf dem Raspberry Pi)
 
 - **Keine Abfragen im Hintergrund.** Gerechnet wird nur, wenn Home Assistant eine neue Position einer ausgewählten Person meldet oder du eine Zone änderst.
@@ -106,6 +108,8 @@ Home Assistant zones are circles. A long plot of land, a farm, a garden behind t
 ![Overview on the street map](docs/overview-en.png)
 
 ![Overview on the satellite image](docs/satellite-en.png)
+
+![Wake-up circles: three for the long zone, one for the compact zone](docs/wake-circles-en.png)
 
 ### Light and private
 

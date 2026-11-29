@@ -155,6 +155,9 @@ function createMarginLayer(L, getShapes) {
       const map = this._map;
       if (!map) return this;
       const size = map.getSize();
+      // A hidden panel (another page is open) has no size: nothing to draw,
+      // and drawing an empty canvas would throw an error.
+      if (!size.x || !size.y) return this;
       const ratio = window.devicePixelRatio || 1;
       const canvas = this._canvas;
       canvas.width = size.x * ratio;
@@ -559,7 +562,8 @@ class ShapeZonesPanel extends HTMLElement {
       // Wake-up circles: dashed, not clickable, only to show where the phone wakes up.
       for (const [lat, lon, radius] of zone.wake_circles || []) {
         L.circle([lat, lon], {
-          radius, color: zone.color, weight: 1.5, dashArray: "6 6", fill: false, interactive: false,
+          radius, color: zone.color, weight: 2, opacity: 0.9, dashArray: "8 6",
+          fillColor: zone.color, fillOpacity: 0.06, interactive: false,
         }).addTo(this._zoneLayer);
       }
       if (this._draft && this._draft.id === zone.id) continue;
